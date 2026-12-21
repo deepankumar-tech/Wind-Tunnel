@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="WIND TUNNEL — A polished futuristic physics-based puzzle adventure inside an aerodynamic research laboratory." />
+  <title>WIND TUNNEL — Physics Puzzle Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-viewport live game & backdrop canvas -->
+    <div id="canvas-stage" class="canvas-stage" aria-label="Wind Tunnel Laboratory">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Non-blocking Interactive Tutorial Banner -->
+      <div id="tutorial-banner" class="tutorial-banner hidden" role="status" aria-live="polite">
+        <div class="tutorial-step-badge" id="tutorial-step-badge">1 / 6</div>
+        <div class="tutorial-copy">
+          <div class="tutorial-title" id="tutorial-title">Select Fan 1</div>
+          <div class="tutorial-text" id="tutorial-text">Tap the glowing fan to activate its controls.</div>
+        </div>
+        <button id="btn-tutorial-skip" class="icon-btn subtle" type="button" title="Dismiss Guide" aria-label="Dismiss Guide">✕</button>
+      </div>
+
+      <!-- Subtle floating status toast (Switch Open, Core Collected, etc.) -->
+      <div id="event-toast" class="event-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Quick orientation/hint pill inside playfield when paused -->
+      <div id="hint-popover" class="hint-popover hidden" role="dialog" aria-label="Level Hint">
+        <div class="hint-header">
+          <span class="hint-label">LAB BRIEFING</span>
+          <button id="btn-close-hint" class="icon-btn subtle" type="button" aria-label="Close Hint">✕</button>
+        </div>
+        <p id="hint-body" class="hint-body"></p>
+      </div>
+    </div>
+
+    <!-- Gameplay Top HUD -->
+    <header id="hud-top" class="hud-top hidden">
+      <div class="hud-left">
+        <button id="btn-hud-menu" class="icon-btn" type="button" title="Main Menu" aria-label="Main Menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="hud-level-meta">
+          <div class="hud-level-row">
+            <span id="hud-level-code" class="badge-code">LAB-01</span>
+            <span id="hud-level-name" class="hud-level-name">First Breeze</span>
+          </div>
+          <div id="hud-objective" class="hud-objective">Guide the Aero-Sphere to the Target.</div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-stat" title="Level Timer">
+          <span class="stat-label">TIME</span>
+          <span id="hud-timer" class="stat-value mono">00.0s</span>
+          <span id="hud-par" class="stat-sub mono">/ 48s</span>
+        </div>
+        <div class="hud-stat" title="Bonus Data Core">
+          <span class="stat-label">CORE</span>
+          <span id="hud-cores" class="stat-value mono core-pill">◆ 0/1</span>
+        </div>
+        <div class="hud-stat hidden" id="hud-switch-stat" title="Gate Switches">
+          <span class="stat-label">GATES</span>
+          <span id="hud-switches" class="stat-value mono switch-pill">0/1</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-hud-hint" class="icon-btn" type="button" title="Lab Hint" aria-label="Lab Hint">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.6 2.6 0 1 1 4.1 2.2c-.9.6-1.7 1.1-1.7 2.3"/><circle cx="12" cy="17" r=".8" fill="currentColor"/></svg>
+        </button>
+        <button id="btn-hud-sound" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>
+        </button>
+        <button id="btn-hud-restart" class="icon-btn" type="button" title="Restart Level (R)" aria-label="Restart Level">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button id="btn-hud-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Gameplay Bottom Touch Control Dock -->
+    <footer id="hud-bottom" class="hud-bottom hidden">
+      <div class="control-fans" id="fan-selector" role="tablist" aria-label="Select Fan"></div>
+
+      <div class="control-sliders">
+        <div class="control-group" id="angle-control-group">
+          <div class="control-header">
+            <span class="ctrl-label">ANGLE</span>
+            <span id="ctrl-angle-val" class="ctrl-value mono">0°</span>
+          </div>
+          <div class="control-row">
+            <button id="btn-angle-dec" class="step-btn" type="button" aria-label="Rotate Left">↺</button>
+            <input id="slider-angle" class="lab-slider" type="range" min="-90" max="90" step="1" value="0" aria-label="Fan Angle" />
+            <button id="btn-angle-inc" class="step-btn" type="button" aria-label="Rotate Right">↻</button>
+          </div>
+        </div>
+
+        <div class="control-group" id="power-control-group">
+          <div class="control-header">
+            <span class="ctrl-label">WIND POWER <span id="ctrl-pulse-tag" class="pulse-tag hidden">PULSE</span></span>
+            <span id="ctrl-power-val" class="ctrl-value mono accent-text">28%</span>
+          </div>
+          <div class="control-row">
+            <button id="btn-power-dec" class="step-btn" type="button" aria-label="Decrease Wind Power">−</button>
+            <div class="power-slider-wrap">
+              <div id="power-bar-fill" class="power-bar-fill"></div>
+              <input id="slider-power" class="lab-slider power-slider" type="range" min="0" max="100" step="1" value="28" aria-label="Wind Power" />
+            </div>
+            <button id="btn-power-inc" class="step-btn" type="button" aria-label="Increase Wind Power">+</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- MAIN MENU OVERLAY -->
+    <section id="screen-menu" class="overlay-screen">
+      <div class="menu-card">
+        <div class="logo-cluster">
+          <div class="logo-mark-wrap">
+            <img src="assets/logo-mark.svg" alt="" class="logo-mark" width="84" height="84" />
+            <span class="logo-orbit"></span>
+          </div>
+          <div class="logo-text">
+            <div class="logo-kicker">AERO RESEARCH FACILITY • SECTOR 06</div>
+            <h1 class="game-title">WIND <span>TUNNEL</span></h1>
+            <p class="game-subtitle">Precision Airflow Physics Puzzle Adventure</p>
+          </div>
+        </div>
+
+        <div class="menu-progress-strip" id="menu-progress-strip">
+          <span>PROGRESS <strong id="menu-cleared-count">0 / 6</strong></span>
+          <span>STARS <strong id="menu-stars-count">★ 0 / 18</strong></span>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 4l15 8-15 8V4z"/></svg>
+            <span id="btn-play-label">PLAY</span>
+          </button>
+          <button id="btn-level-select" class="btn btn-secondary" type="button">LEVELS</button>
+          <div class="menu-sub-grid">
+            <button id="btn-how-to-play" class="btn btn-ghost" type="button">HOW TO PLAY</button>
+            <button id="btn-settings" class="btn btn-ghost" type="button">SETTINGS</button>
+            <button id="btn-credits" class="btn btn-ghost" type="button">CREDITS</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT OVERLAY -->
+    <section id="screen-levels" class="overlay-screen hidden" aria-label="Level Selection">
+      <div class="panel-card wide">
+        <div class="panel-header">
+          <div>
+            <div class="panel-kicker">CHAMBER ARCHIVE</div>
+            <h2 class="panel-title">Select Level</h2>
+          </div>
+          <button id="btn-levels-back" class="icon-btn" type="button" aria-label="Back to Menu">✕</button>
+        </div>
+        <div id="levels-grid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY OVERLAY -->
+    <section id="screen-howto" class="overlay-screen hidden" aria-label="How to Play">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-kicker">FIELD MANUAL</div>
+            <h2 class="panel-title">How to Play</h2>
+          </div>
+          <button id="btn-howto-back" class="icon-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-item">
+            <div class="howto-icon">🌀</div>
+            <h3>1. Select &amp; Aim Fans</h3>
+            <p>Tap any fan on screen (or its bottom pill) to select it. Drag directly on the canvas handle or use the Angle slider / <strong>A &amp; D</strong> keys to steer the stream.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">💨</div>
+            <h3>2. Tune Wind Power</h3>
+            <p>Use the glowing Power slider, <strong>− / +</strong> buttons, or <strong>W &amp; S</strong> keys to lift, brake, and balance the Aero-Sphere against gravity and crosswinds.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">⚡</div>
+            <h3>3. Switches &amp; Gates</h3>
+            <p>Solid walls and closed blast gates block airflow! Fly through glowing <strong>Switch Nodes</strong> to slide open linked gates.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">★</div>
+            <h3>4. Capture &amp; 3 Stars</h3>
+            <p>Hold the probe inside the emerald <strong>Target Ring</strong> to finish. Earn 3 stars by clearing the chamber, grabbing the <strong>Data Core ◆</strong>, and beating <strong>Par Time</strong>.</p>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <button id="btn-replay-tutorial" class="btn btn-primary" type="button">PLAY INTERACTIVE TUTORIAL</button>
+          <button id="btn-howto-done" class="btn btn-ghost" type="button">CLOSE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS OVERLAY -->
+    <section id="screen-settings" class="overlay-screen hidden" aria-label="Settings">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-kicker">LAB CONFIGURATION</div>
+            <h2 class="panel-title">Settings</h2>
+          </div>
+          <button id="btn-settings-back" class="icon-btn" type="button" aria-label="Close Settings">✕</button>
+        </div>
+
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>
+              <strong>Master Audio</strong>
+              <small>Mute or enable all wind &amp; lab sounds</small>
+            </span>
+            <input id="setting-mute" type="checkbox" class="toggle-input" />
+          </label>
+
+          <div class="setting-row column">
+            <div class="control-header">
+              <strong>Music Volume</strong>
+              <span id="setting-music-val" class="mono accent-text">45%</span>
+            </div>
+            <input id="setting-music" class="lab-slider" type="range" min="0" max="100" step="1" value="45" />
+          </div>
+
+          <div class="setting-row column">
+            <div class="control-header">
+              <strong>SFX &amp; Wind Volume</strong>
+              <span id="setting-sfx-val" class="mono accent-text">78%</span>
+            </div>
+            <input id="setting-sfx" class="lab-slider" type="range" min="0" max="100" step="1" value="78" />
+          </div>
+
+          <label class="setting-row">
+            <span>
+              <strong>Airflow Particle Density</strong>
+              <small>Lower mode boosts battery &amp; FPS on older phones</small>
+            </span>
+            <select id="setting-particles" class="lab-select">
+              <option value="high">High</option>
+              <option value="medium" selected>Balanced</option>
+              <option value="low">Eco</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <span>
+              <strong>Reset Tutorial Guide</strong>
+              <small>Show the guided steps again on Level 1</small>
+            </span>
+            <button id="btn-reset-tutorial" class="btn btn-ghost btn-sm" type="button">RESET</button>
+          </label>
+
+          <label class="setting-row danger-zone">
+            <span>
+              <strong>Clear Saved Progress</strong>
+              <small>Locks Levels 2–6 and clears earned stars</small>
+            </span>
+            <button id="btn-reset-progress" class="btn btn-danger btn-sm" type="button">ERASE</button>
+          </label>
+        </div>
+
+        <div class="panel-footer">
+          <button id="btn-settings-done" class="btn btn-primary" type="button">SAVE &amp; CLOSE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDITS OVERLAY -->
+    <section id="screen-credits" class="overlay-screen hidden" aria-label="Credits">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-kicker">PROJECT FILE</div>
+            <h2 class="panel-title">Credits</h2>
+          </div>
+          <button id="btn-credits-back" class="icon-btn" type="button" aria-label="Close Credits">✕</button>
+        </div>
+        <div class="credits-body">
+          <img src="assets/logo-mark.svg" alt="Wind Tunnel" width="64" height="64" class="credits-logo" />
+          <h3>WIND TUNNEL</h3>
+          <p class="credits-tag">Version 1.0 • HTML5 Canvas &amp; Web Audio Physics Adventure</p>
+          <div class="credits-grid">
+            <div><strong>Design &amp; Engineering</strong><span>Custom Fixed-Timestep 2D Aerodynamic Engine</span></div>
+            <div><strong>Audio Synthesis</strong><span>Real-time Procedural Web Audio API Soundscape</span></div>
+            <div><strong>Controls &amp; Mobile UX</strong><span>Unified Pointer Events, Safe-Area &amp; DPR Scaling</span></div>
+            <div><strong>Storage &amp; Privacy</strong><span>100% Local browser save via localStorage</span></div>
+          </div>
+          <p class="credits-note">Desktop Shortcuts: <strong>Tab / 1–3</strong> Switch Fan • <strong>A/D or ←/→</strong> Aim • <strong>W/S or ↑/↓</strong> Power • <strong>R</strong> Restart • <strong>P</strong> Pause</p>
+        </div>
+        <div class="panel-footer">
+          <button id="btn-credits-done" class="btn btn-primary" type="button">BACK TO MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section id="screen-pause" class="overlay-screen hidden" aria-label="Game Paused">
+      <div class="panel-card compact">
+        <div class="panel-kicker">SIMULATION HELD</div>
+        <h2 class="panel-title centered">Paused</h2>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary btn-lg" type="button">RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">RESTART LEVEL</button>
+          <button id="btn-pause-settings" class="btn btn-ghost" type="button">SETTINGS</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VICTORY OVERLAY -->
+    <section id="screen-victory" class="overlay-screen hidden" aria-label="Level Complete">
+      <div class="panel-card compact victory-card">
+        <div class="panel-kicker emerald-text" id="victory-kicker">CHAMBER CLEARED</div>
+        <h2 class="panel-title centered" id="victory-title">Level Complete!</h2>
+
+        <div class="victory-stars" id="victory-stars" aria-label="Stars Earned">
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+        </div>
+
+        <div class="victory-stats">
+          <div class="vstat">
+            <span>TIME</span>
+            <strong id="victory-time" class="mono">18.4s</strong>
+          </div>
+          <div class="vstat">
+            <span>PAR</span>
+            <strong id="victory-par" class="mono">48s</strong>
+          </div>
+          <div class="vstat">
+            <span>CORE</span>
+            <strong id="victory-core" class="mono">1 / 1</strong>
+          </div>
+        </div>
+
+        <p id="victory-campaign-note" class="campaign-note hidden">All 6 Wind Tunnel chambers mastered! You completed the laboratory trial.</p>
+
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary btn-lg" type="button">NEXT LEVEL</button>
+          <button id="btn-victory-replay" class="btn btn-secondary" type="button">REPLAY</button>
+          <button id="btn-victory-menu" class="btn btn-ghost" type="button">RETURN TO MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAILURE OVERLAY -->
+    <section id="screen-fail" class="overlay-screen hidden" aria-label="Probe Destabilized">
+      <div class="panel-card compact fail-card">
+        <div class="panel-kicker danger-text">CONTAINMENT BREACH</div>
+        <h2 class="panel-title centered">Probe Lost</h2>
+        <p id="fail-reason" class="fail-reason">Discharge Hazard Triggered</p>
+        <div class="modal-actions">
+          <button id="btn-fail-retry" class="btn btn-primary btn-lg" type="button">TRY AGAIN</button>
+          <button id="btn-fail-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Clean ordered scripts: works identically over http://, https://, AND file:// -->
+  <script src="physics.js"></script>
+  <script src="levels.js"></script>
+  <script src="audio.js"></script>
+  <script src="controls.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

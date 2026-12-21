@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22e1ff" stop-opacity="0.4"/>
+      <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#06101e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4fffe0"/>
+      <stop offset="50%" stop-color="#22e1ff"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="94" fill="url(#coreGlow)"/>
+  <circle cx="100" cy="100" r="82" stroke="url(#accent)" stroke-width="3" stroke-opacity="0.65"/>
+  <circle cx="100" cy="100" r="70" stroke="#22e1ff" stroke-width="1.5" stroke-dasharray="14 10" stroke-opacity="0.5"/>
+  <path d="M22 80 C55 62, 74 96, 108 76 C138 58, 160 72, 180 62" stroke="#4fffe0" stroke-width="3" stroke-linecap="round" stroke-opacity="0.85"/>
+  <path d="M18 106 C50 92, 78 118, 114 98 C144 80, 166 98, 184 90" stroke="#22e1ff" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M24 132 C60 116, 82 140, 120 120 C148 106, 164 122, 178 114" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.72"/>
+  <circle cx="100" cy="100" r="22" fill="#07111f" stroke="url(#accent)" stroke-width="4"/>
+  <circle cx="100" cy="100" r="10" fill="#e0fbff"/>
+</svg>
