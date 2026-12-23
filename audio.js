@@ -163,17 +163,18 @@
       this.musicTimer = window.setInterval(playPadPulse, 3600);
     }
 
-    updateWind(normalizedPower, isActive) {
+    updateWind(normalizedPower, isActive, hasSuction) {
       if (!this.ctx || !this.windGain) return;
       const now = this.ctx.currentTime;
       const p = isActive ? Math.max(0, Math.min(1.2, normalizedPower)) : 0;
       const targetGain = p * 0.22;
-      const targetFreq = 220 + p * 740;
+      const targetFreq = (hasSuction ? 180 : 220) + p * (hasSuction ? 520 : 740);
       this.windGain.gain.setTargetAtTime(targetGain, now, 0.08);
       this.windFilter.frequency.setTargetAtTime(targetFreq, now, 0.08);
 
       if (this.fanOsc && this.fanOscGain) {
-        this.fanOsc.frequency.setTargetAtTime(58 + p * 66, now, 0.09);
+        const basePitch = hasSuction ? 48 : 58;
+        this.fanOsc.frequency.setTargetAtTime(basePitch + p * 66, now, 0.09);
         this.fanOscGain.gain.setTargetAtTime(p * 0.035, now, 0.09);
       }
     }
@@ -239,6 +240,10 @@
       filter.connect(gain);
       gain.connect(this.sfxGain);
       src.start(now);
+    }
+
+    playGateClose() {
+      this._playTone(190, 0.19, 'triangle', 0.16, 78);
     }
 
     playCore() {
