@@ -352,6 +352,20 @@
         this.showToast('Tutorial guide reset for Level 1');
       });
       click('btn-reset-progress', () => {
+        const btn = document.getElementById('btn-reset-progress');
+        if (!btn) return;
+        if (btn.dataset.confirm !== '1') {
+          btn.dataset.confirm = '1';
+          btn.textContent = 'CONFIRM?';
+          this.showToast('Tap CONFIRM? again to erase all progress');
+          window.setTimeout(() => {
+            btn.dataset.confirm = '';
+            btn.textContent = 'ERASE';
+          }, 3200);
+          return;
+        }
+        btn.dataset.confirm = '';
+        btn.textContent = 'ERASE';
         this.save = createDefaultSave(this.save.settings);
         persistSave(this.save);
         this.updateMenuSummary();
