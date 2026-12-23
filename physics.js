@@ -13,6 +13,29 @@
   const FIXED_DT = 1 / 60;
   const MAX_SPEED = 580;
 
+  const DEFAULTS = {
+    GRAVITY: 210,
+    PAR_TIME: 45,
+    FAN_RADIUS: 28,
+    FAN_MAX_FORCE: 620,
+    FAN_RANGE: 520,
+    FAN_HALF_WIDTH: 38,
+    FAN_SPREAD_DEG: 10,
+    ORB_RADIUS: 19,
+    ORB_MASS: 1.0,
+    ORB_AIR_DRAG: 0.92,
+    ORB_BOUNCE: 0.42,
+    SWITCH_RADIUS: 24,
+    CORE_RADIUS: 16,
+    TARGET_RADIUS: 42,
+    TARGET_HOLD_SEC: 0.72,
+    GATE_OPEN_RATE: 2.8,
+    GATE_CLOSE_RATE: 1.9,
+    STUCK_TIME_SEC: 1.1,
+    STUCK_WIND_THRESHOLD: 140,
+    TRAIL_MAX_POINTS: 22,
+  };
+
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
@@ -154,16 +177,16 @@
       label: f.label || f.id,
       x: f.x,
       y: f.y,
-      r: f.r || 28,
+      r: f.r || DEFAULTS.FAN_RADIUS,
       angle: degToRad(f.angleDeg),
       targetAngle: degToRad(f.angleDeg),
       minDeg: typeof f.minDeg === 'number' ? f.minDeg : undefined,
       maxDeg: typeof f.maxDeg === 'number' ? f.maxDeg : undefined,
       power: f.power,
-      maxForce: f.maxForce || 620,
-      range: f.range || 520,
-      halfWidth: f.halfWidth || 38,
-      halfSpread: degToRad(typeof f.spreadDeg === 'number' ? f.spreadDeg : 10),
+      maxForce: f.maxForce || DEFAULTS.FAN_MAX_FORCE,
+      range: f.range || DEFAULTS.FAN_RANGE,
+      halfWidth: f.halfWidth || DEFAULTS.FAN_HALF_WIDTH,
+      halfSpread: degToRad(typeof f.spreadDeg === 'number' ? f.spreadDeg : DEFAULTS.FAN_SPREAD_DEG),
       mode: f.mode || 'blower', // 'blower' or 'suction'
       allowModeToggle: Boolean(f.allowModeToggle),
       rotatable: f.rotatable !== false,
@@ -181,11 +204,11 @@
       y: o.y,
       vx: o.vx || 0,
       vy: o.vy || 0,
-      r: o.r || 19,
-      mass: o.mass || 1.0,
+      r: o.r || DEFAULTS.ORB_RADIUS,
+      mass: o.mass || DEFAULTS.ORB_MASS,
       gravScale: typeof o.gravScale === 'number' ? o.gravScale : 1.0,
-      airDrag: typeof o.airDrag === 'number' ? o.airDrag : 0.92,
-      bounce: typeof o.bounce === 'number' ? o.bounce : 0.42,
+      airDrag: typeof o.airDrag === 'number' ? o.airDrag : DEFAULTS.ORB_AIR_DRAG,
+      bounce: typeof o.bounce === 'number' ? o.bounce : DEFAULTS.ORB_BOUNCE,
       spin: 0,
       spinVel: 0,
       captured: false,
@@ -221,7 +244,7 @@
       id: s.id,
       x: s.x,
       y: s.y,
-      r: s.r || 24,
+      r: s.r || DEFAULTS.SWITCH_RADIUS,
       type: s.type || 'latch',
       active: false,
       pulse: 0,
@@ -279,7 +302,7 @@
       id: c.id,
       x: c.x,
       y: c.y,
-      r: c.r || 16,
+      r: c.r || DEFAULTS.CORE_RADIUS,
       collected: false,
       bobPhase: Math.random() * Math.PI * 2,
     }));
@@ -288,8 +311,8 @@
       id: t.id || 'target-' + idx,
       x: t.x,
       y: t.y,
-      r: t.r || 42,
-      holdRequired: t.holdRequired || 0.72,
+      r: t.r || DEFAULTS.TARGET_RADIUS,
+      holdRequired: t.holdRequired || DEFAULTS.TARGET_HOLD_SEC,
       holdProgress: 0,
       label: t.label || 'TARGET',
       activeOrbId: null,
@@ -298,8 +321,8 @@
     return {
       levelId: levelDef.id,
       time: 0,
-      gravity: typeof levelDef.gravity === 'number' ? levelDef.gravity : 210,
-      parTime: levelDef.parTime || 45,
+      gravity: typeof levelDef.gravity === 'number' ? levelDef.gravity : DEFAULTS.GRAVITY,
+      parTime: levelDef.parTime || DEFAULTS.PAR_TIME,
       fans,
       orbs,
       walls,
@@ -710,13 +733,13 @@
       // Trail history
       if (sim.time % 0.01 < dt || orb.trail.length === 0) {
         orb.trail.push({ x: orb.x, y: orb.y });
-        if (orb.trail.length > 22) orb.trail.shift();
+        if (orb.trail.length > DEFAULTS.TRAIL_MAX_POINTS) orb.trail.shift();
       }
 
       // Anti-stuck safeguard: if trapped under strong opposing contact with tiny velocity
-      if (Math.hypot(orb.vx, orb.vy) < 3 && localWindMag > 140) {
+      if (Math.hypot(orb.vx, orb.vy) < 3 && localWindMag > DEFAULTS.STUCK_WIND_THRESHOLD) {
         orb.stuckTimer += dt;
-        if (orb.stuckTimer > 1.1) {
+        if (orb.stuckTimer > DEFAULTS.STUCK_TIME_SEC) {
           orb.vy -= 42;
           orb.vx += (orb.x < WORLD_W * 0.5 ? 1 : -1) * 24;
           orb.stuckTimer = 0;
@@ -776,7 +799,7 @@
       const wasOpen = g.isOpen;
       g.isOpen = allActive;
       const targetP = allActive ? 1 : 0;
-      const rate = allActive ? 2.8 : 1.9;
+      const rate = allActive ? DEFAULTS.GATE_OPEN_RATE : DEFAULTS.GATE_CLOSE_RATE;
       if (g.openProgress < targetP) {
         g.openProgress = Math.min(targetP, g.openProgress + rate * dt);
       } else if (g.openProgress > targetP) {
@@ -846,6 +869,8 @@
     WORLD_H,
     WALL_T,
     FIXED_DT,
+    MAX_SPEED,
+    DEFAULTS,
     clamp,
     lerp,
     normalizeAngle,
