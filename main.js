@@ -632,6 +632,9 @@
       this._drawCores(ctx, sim);
       this._drawWindParticles(ctx);
       if (!isMenuBg) {
+        if (this.showTrajectory && sim.status === 'playing') {
+          this._drawTrajectoryPreview(ctx, sim);
+        }
         this._drawOrbs(ctx, sim);
       }
       this._drawFans(ctx, sim, isMenuBg);
@@ -1147,6 +1150,20 @@
         ctx.fillText(capturing ? Math.round(t.holdProgress * 100) + '%' : t.label, 0, 0);
         ctx.restore();
       }
+    }
+
+    _drawTrajectoryPreview(ctx, sim) {
+      const pts = Physics.predictTrajectory(sim, 26, FIXED_DT * 2.2);
+      if (pts.length < 2) return;
+      ctx.save();
+      for (let i = 0; i < pts.length; i++) {
+        const t = 1 - i / pts.length;
+        ctx.fillStyle = 'rgba(79, 255, 224, ' + (t * 0.62).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(pts[i].x, pts[i].y, 2.2 + t * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     _drawWindParticles(ctx) {
