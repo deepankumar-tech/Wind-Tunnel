@@ -8,8 +8,11 @@
   'use strict';
 
   const STORAGE_KEY = 'wind_tunnel_save_v1';
+  const SAVE_VERSION = 1;
+  const VALID_PARTICLE_MODES = ['low', 'medium', 'high'];
 
   const DEFAULT_SAVE = {
+    version: SAVE_VERSION,
     unlockedLevel: 1,
     stars: {},      // { "1": 3, "2": 2, ... }
     bestTimes: {},  // { "1": 18.4, ... }
@@ -22,20 +25,46 @@
     },
   };
 
+  function createDefaultSave(keepSettings) {
+    const fresh = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    if (keepSettings && typeof keepSettings === 'object') {
+      fresh.settings = Object.assign({}, fresh.settings, keepSettings);
+    }
+    return fresh;
+  }
+
+  function normalizeSave(parsed) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return createDefaultSave();
+    }
+    const maxLevels = (root.WindTunnel && root.WindTunnel.Levels)
+      ? root.WindTunnel.Levels.getCount()
+      : 6;
+    const rawSettings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+    const particles = VALID_PARTICLE_MODES.includes(rawSettings.particles) ? rawSettings.particles : 'medium';
+
+    return {
+      version: SAVE_VERSION,
+      unlockedLevel: Math.max(1, Math.min(maxLevels, Math.floor(Number(parsed.unlockedLevel) || 1))),
+      stars: parsed.stars && typeof parsed.stars === 'object' && !Array.isArray(parsed.stars) ? parsed.stars : {},
+      bestTimes: parsed.bestTimes && typeof parsed.bestTimes === 'object' && !Array.isArray(parsed.bestTimes) ? parsed.bestTimes : {},
+      tutorialCompleted: Boolean(parsed.tutorialCompleted),
+      settings: {
+        muted: Boolean(rawSettings.muted),
+        musicVolume: typeof rawSettings.musicVolume === 'number' ? rawSettings.musicVolume : DEFAULT_SAVE.settings.musicVolume,
+        sfxVolume: typeof rawSettings.sfxVolume === 'number' ? rawSettings.sfxVolume : DEFAULT_SAVE.settings.sfxVolume,
+        particles,
+      },
+    };
+  }
+
   function loadSave() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
-      const parsed = JSON.parse(raw);
-      return {
-        unlockedLevel: Math.max(1, Math.min(6, parsed.unlockedLevel || 1)),
-        stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {},
-        bestTimes: parsed.bestTimes && typeof parsed.bestTimes === 'object' ? parsed.bestTimes : {},
-        tutorialCompleted: Boolean(parsed.tutorialCompleted),
-        settings: Object.assign({}, DEFAULT_SAVE.settings, parsed.settings || {}),
-      };
+      if (!raw) return createDefaultSave();
+      return normalizeSave(JSON.parse(raw));
     } catch (_) {
-      return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+      return createDefaultSave();
     }
   }
 
@@ -310,8 +339,7 @@
         this.showToast('Tutorial guide reset for Level 1');
       });
       click('btn-reset-progress', () => {
-        const keepSettings = Object.assign({}, this.save.settings);
-        this.save = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE)), { settings: keepSettings });
+        this.save = createDefaultSave(this.save.settings);
         persistSave(this.save);
         this.updateMenuSummary();
         this.renderLevelsGrid();
