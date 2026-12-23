@@ -69,6 +69,7 @@
       // Pooled particle arrays for mobile performance
       this.windParticles = [];
       this.fxParticles = [];
+      this.shockwaves = [];
       this.maxWindParticles = 140;
 
       // Initialize UI
@@ -203,6 +204,7 @@
       this.accumulator = 0;
       this.transitionAlpha = 0.85;
       this.fxParticles.length = 0;
+      this.shockwaves.length = 0;
       this.seedWindParticles(this.sim);
 
       this.ui.showScreen('none');
@@ -404,18 +406,22 @@
         if (ev.type === 'bounce') {
           Audio.playBounce(ev.intensity);
           this.spawnSparks(ev.x, ev.y, '#9beeff', Math.round(4 + ev.intensity * 5), 140);
+          if (ev.intensity > 0.35) this.spawnShockwave(ev.x, ev.y, '#7dd3fc', 36, 0.32);
         } else if (ev.type === 'switch') {
           Audio.playSwitch();
           this.screenShake = Math.max(this.screenShake, 4);
           this.spawnBurst(ev.x, ev.y, '#22f09a', 18, 200);
+          this.spawnShockwave(ev.x, ev.y, '#22f09a', 82, 0.52);
           this.ui.showToast('Switch ' + ev.label + ' Activated');
           this.ui.notifyTutorialAction('switch', ev);
         } else if (ev.type === 'gateOpen') {
           Audio.playGateOpen();
+          this.spawnShockwave(ev.x, ev.y, '#4fffe0', 76, 0.48);
           this.ui.showToast('Airflow Gate Unlocked');
         } else if (ev.type === 'core') {
           Audio.playCore();
           this.spawnBurst(ev.x, ev.y, '#ffd66b', 24, 240);
+          this.spawnShockwave(ev.x, ev.y, '#ffd66b', 90, 0.58);
           this.ui.showToast('Data Core Collected ◆');
         } else if (ev.type === 'captureTick') {
           Audio.playCaptureTick(ev.progress);
@@ -586,7 +592,17 @@
       }
     }
 
+    spawnShockwave(x, y, color, maxRadius, duration) {
+      if (this.shockwaves.length > 16) return;
+      this.shockwaves.push({ x, y, color, maxRadius: maxRadius || 64, life: 0, maxLife: duration || 0.42 });
+    }
+
     updateFxParticles(dt) {
+      for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+        const s = this.shockwaves[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) this.shockwaves.splice(i, 1);
+      }
       for (let i = this.fxParticles.length - 1; i >= 0; i--) {
         const p = this.fxParticles[i];
         p.life += dt;
@@ -1423,6 +1439,17 @@
 
     _drawFxParticles(ctx) {
       ctx.save();
+      for (let i = 0; i < this.shockwaves.length; i++) {
+        const s = this.shockwaves[i];
+        const t = s.life / s.maxLife;
+        const ease = 1 - Math.pow(1 - t, 3);
+        ctx.globalAlpha = (1 - t) * 0.72;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 3 * (1 - t) + 0.8;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 8 + ease * s.maxRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       for (let i = 0; i < this.fxParticles.length; i++) {
         const p = this.fxParticles[i];
         const alpha = 1 - p.life / p.maxLife;
