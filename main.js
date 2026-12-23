@@ -1025,6 +1025,16 @@
         ctx.fillStyle = sw.active ? 'rgba(34, 240, 154, 0.16)' : 'rgba(255, 171, 46, 0.15)';
         ctx.fill();
 
+        // Expanding concentric beacon wave
+        const waveT = (this.visualTime * (sw.active ? 1.4 : 0.7) + i * 0.35) % 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, sw.r + waveT * (sw.active ? 28 : 18), 0, Math.PI * 2);
+        ctx.strokeStyle = sw.active
+          ? 'rgba(34, 240, 154, ' + ((1 - waveT) * 0.52).toFixed(3) + ')'
+          : 'rgba(255, 171, 46, ' + ((1 - waveT) * 0.36).toFixed(3) + ')';
+        ctx.lineWidth = sw.active ? 2.4 : 1.6;
+        ctx.stroke();
+
         // Main switch ring
         ctx.beginPath();
         ctx.arc(0, 0, sw.r, 0, Math.PI * 2);
