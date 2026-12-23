@@ -26,6 +26,7 @@
         sfxVolume: 0.78,
       };
       this.musicStep = 0;
+      this._lastTickTime = 0;
     }
 
     configure(settings) {
@@ -205,6 +206,18 @@
 
     playSelectFan() {
       this._playTone(420, 0.09, 'sine', 0.14, 620);
+    }
+
+    playSliderTick(norm) {
+      const nowMs = performance.now();
+      if (nowMs - this._lastTickTime < 75) return;
+      this._lastTickTime = nowMs;
+      const n = Math.max(0, Math.min(1, norm || 0));
+      this._playTone(300 + n * 280, 0.032, 'sine', 0.045);
+    }
+
+    playSnapDetent() {
+      this._playTone(760, 0.045, 'triangle', 0.075, 880);
     }
 
     playBounce(intensity) {
