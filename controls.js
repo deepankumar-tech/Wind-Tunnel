@@ -21,12 +21,14 @@
       this._onPointerUp = this.handlePointerUp.bind(this);
       this._onKeyDown = this.handleKeyDown.bind(this);
       this._onKeyUp = this.handleKeyUp.bind(this);
+      this._onWheel = this.handleWheel.bind(this);
       this._onContextMenu = (e) => e.preventDefault();
 
       canvas.addEventListener('pointerdown', this._onPointerDown, { passive: false });
       window.addEventListener('pointermove', this._onPointerMove, { passive: false });
       window.addEventListener('pointerup', this._onPointerUp, { passive: false });
       window.addEventListener('pointercancel', this._onPointerUp, { passive: false });
+      canvas.addEventListener('wheel', this._onWheel, { passive: false });
       canvas.addEventListener('contextmenu', this._onContextMenu);
 
       window.addEventListener('keydown', this._onKeyDown);
@@ -142,6 +144,17 @@
       this.cb.setFanAngle(fan.id, rawAngle);
     }
 
+    handleWheel(e) {
+      if (!this.cb.isPlaying()) return;
+      const fan = this.cb.getSelectedFan();
+      if (!fan || !fan.adjustable) return;
+      e.preventDefault();
+      this.cb.onUserGesture();
+      const step = this.shiftHeld ? 2 : 5;
+      const delta = e.deltaY < 0 ? step : -step;
+      this.cb.nudgeFanPower(fan.id, delta);
+    }
+
     handleKeyDown(e) {
       this.cb.onUserGesture();
       const key = e.key.toLowerCase();
@@ -248,6 +261,7 @@
       window.removeEventListener('pointermove', this._onPointerMove);
       window.removeEventListener('pointerup', this._onPointerUp);
       window.removeEventListener('pointercancel', this._onPointerUp);
+      this.canvas.removeEventListener('wheel', this._onWheel);
       this.canvas.removeEventListener('contextmenu', this._onContextMenu);
       window.removeEventListener('keydown', this._onKeyDown);
       window.removeEventListener('keyup', this._onKeyUp);
