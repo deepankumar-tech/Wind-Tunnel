@@ -1131,6 +1131,31 @@ html, body {
   margin-bottom: 16px;
 }
 
+.star-criteria {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: -4px 0 14px;
+}
+
+.crit-chip {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(147, 176, 203, 0.24);
+  color: var(--text-dim);
+  background: rgba(14, 34, 58, 0.5);
+}
+
+.crit-chip.earned {
+  border-color: rgba(255, 214, 107, 0.55);
+  color: #ffd66b;
+  background: rgba(255, 214, 107, 0.12);
+}
+
 .vstat {
   padding: 10px 6px;
   border-radius: 12px;

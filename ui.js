@@ -204,6 +204,9 @@
         victoryKicker: $('victory-kicker'),
         victoryTitle: $('victory-title'),
         victoryStars: $('victory-stars'),
+        critClear: $('crit-clear'),
+        critCore: $('crit-core'),
+        critPar: $('crit-par'),
         victoryTime: $('victory-time'),
         victoryPar: $('victory-par'),
         victoryCore: $('victory-core'),
@@ -671,6 +674,12 @@
       this.el.victoryCore.textContent = sim.coresCollected + ' / ' + sim.totalCores;
       this.el.victoryCampaignNote.classList.toggle('hidden', !isFinal);
       this.el.btnNextLevel.classList.toggle('hidden', isFinal);
+
+      const gotCore = sim.totalCores === 0 || sim.coresCollected >= sim.totalCores;
+      const gotPar = sim.time <= sim.parTime;
+      if (this.el.critClear) this.el.critClear.classList.add('earned');
+      if (this.el.critCore) this.el.critCore.classList.toggle('earned', gotCore);
+      if (this.el.critPar) this.el.critPar.classList.toggle('earned', gotPar);
 
       // Stagger star reveal animations
       const starEls = this.el.victoryStars.querySelectorAll('.star');
