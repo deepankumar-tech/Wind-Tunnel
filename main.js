@@ -188,10 +188,12 @@
         if (this.mode === 'playing') {
           this.mode = 'paused';
           this.ui.showScreen('pause');
-          Audio.updateWind(0, false);
         }
+        Audio.updateWind(0, false);
+        Audio.suspend();
         this.lastFrameTime = performance.now();
       } else {
+        Audio.resume();
         this.lastFrameTime = performance.now();
       }
     }

@@ -301,6 +301,18 @@
       });
     }
 
+    suspend() {
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
+    }
+
+    resume() {
+      if (this.ctx && this.ctx.state === 'suspended' && !this.settings.muted) {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
     dispose() {
       if (this.musicTimer) {
         window.clearInterval(this.musicTimer);
