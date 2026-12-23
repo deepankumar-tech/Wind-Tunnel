@@ -180,7 +180,7 @@
       }
     }
 
-    _playTone(freq, duration, type, volume, slideTo) {
+    _playTone(freq, duration, type, volume, slideTo, pan) {
       if (!this.ctx || this.settings.muted || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
@@ -195,7 +195,14 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
-      gain.connect(this.sfxGain);
+      if (typeof pan === 'number' && typeof this.ctx.createStereoPanner === 'function') {
+        const panner = this.ctx.createStereoPanner();
+        panner.pan.setValueAtTime(Math.max(-0.85, Math.min(0.85, pan)), now);
+        gain.connect(panner);
+        panner.connect(this.sfxGain);
+      } else {
+        gain.connect(this.sfxGain);
+      }
       osc.start(now);
       osc.stop(now + duration + 0.02);
     }
@@ -220,14 +227,14 @@
       this._playTone(760, 0.045, 'triangle', 0.075, 880);
     }
 
-    playBounce(intensity) {
+    playBounce(intensity, pan) {
       const vol = 0.06 + Math.min(1, intensity || 0.5) * 0.18;
-      this._playTone(150 + intensity * 75, 0.09, 'triangle', vol, 68);
+      this._playTone(150 + intensity * 75, 0.09, 'triangle', vol, 68, pan);
     }
 
-    playSwitch() {
-      this._playTone(523.25, 0.16, 'sine', 0.22, 659.25);
-      window.setTimeout(() => this._playTone(783.99, 0.24, 'triangle', 0.18), 80);
+    playSwitch(pan) {
+      this._playTone(523.25, 0.16, 'sine', 0.22, 659.25, pan);
+      window.setTimeout(() => this._playTone(783.99, 0.24, 'triangle', 0.18, null, pan), 80);
     }
 
     playGateOpen() {
@@ -259,10 +266,10 @@
       this._playTone(190, 0.19, 'triangle', 0.16, 78);
     }
 
-    playCore() {
+    playCore(pan) {
       const notes = [587.33, 739.99, 880.0, 1174.66];
       notes.forEach((n, i) => {
-        window.setTimeout(() => this._playTone(n, 0.22, 'sine', 0.18), i * 55);
+        window.setTimeout(() => this._playTone(n, 0.22, 'sine', 0.18, null, pan), i * 55);
       });
     }
 
