@@ -314,6 +314,7 @@
       const fan = this.getSelectedFan();
       if (!fan || !fan.allowModeToggle) return;
       fan.mode = fan.mode === 'suction' ? 'blower' : 'suction';
+      Audio.playModeToggle(fan.mode === 'suction');
       this.ui.showToast(fan.label + ': ' + (fan.mode === 'suction' ? 'PULL MODE' : 'BLOW MODE'));
       this.ui.syncFanControls(this.sim, fan);
     }
@@ -330,8 +331,10 @@
       if (!fan || !fan.adjustable) return;
       if (fan.power > 0) {
         fan._lastPower = fan.power;
+        Audio.playPowerCut(true);
         this.setFanPower(fan.id, 0);
       } else {
+        Audio.playPowerCut(false);
         this.setFanPower(fan.id, fan._lastPower || 50);
       }
     }
@@ -372,10 +375,13 @@
 
         // Dynamic wind sound proportional to max active fan power
         let totalPower = 0;
+        let hasSuction = false;
         for (let i = 0; i < this.sim.fans.length; i++) {
-          totalPower += getFanEffectivePower(this.sim.fans[i], this.sim.time);
+          const eff = getFanEffectivePower(this.sim.fans[i], this.sim.time);
+          totalPower += eff;
+          if (this.sim.fans[i].mode === 'suction' && eff > 0.05) hasSuction = true;
         }
-        Audio.updateWind(Math.min(1.15, totalPower / Math.max(1, this.sim.fans.length * 0.72)), true);
+        Audio.updateWind(Math.min(1.15, totalPower / Math.max(1, this.sim.fans.length * 0.72)), true, hasSuction);
 
         this.updateWindParticles(this.sim, dt);
         this.updateFxParticles(dt);
@@ -405,12 +411,13 @@
     _handleSimEvents(events) {
       for (let i = 0; i < events.length; i++) {
         const ev = events[i];
+        const pan = typeof ev.x === 'number' ? ((ev.x / WORLD_W) * 2 - 1) * 0.75 : 0;
         if (ev.type === 'bounce') {
-          Audio.playBounce(ev.intensity);
+          Audio.playBounce(ev.intensity, pan);
           this.spawnSparks(ev.x, ev.y, '#9beeff', Math.round(4 + ev.intensity * 5), 140);
           if (ev.intensity > 0.35) this.spawnShockwave(ev.x, ev.y, '#7dd3fc', 36, 0.32);
         } else if (ev.type === 'switch') {
-          Audio.playSwitch();
+          Audio.playSwitch(pan);
           this.screenShake = Math.max(this.screenShake, 4);
           this.spawnBurst(ev.x, ev.y, '#22f09a', 18, 200);
           this.spawnShockwave(ev.x, ev.y, '#22f09a', 82, 0.52);
@@ -420,8 +427,10 @@
           Audio.playGateOpen();
           this.spawnShockwave(ev.x, ev.y, '#4fffe0', 76, 0.48);
           this.ui.showToast('Airflow Gate Unlocked');
+        } else if (ev.type === 'gateClose') {
+          Audio.playGateClose();
         } else if (ev.type === 'core') {
-          Audio.playCore();
+          Audio.playCore(pan);
           this.spawnBurst(ev.x, ev.y, '#ffd66b', 24, 240);
           this.spawnShockwave(ev.x, ev.y, '#ffd66b', 90, 0.58);
           this.ui.showToast('Data Core Collected ◆');

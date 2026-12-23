@@ -227,6 +227,18 @@
       this._playTone(760, 0.045, 'triangle', 0.075, 880);
     }
 
+    playModeToggle(isSuction) {
+      if (isSuction) {
+        this._playTone(540, 0.12, 'triangle', 0.14, 280);
+      } else {
+        this._playTone(280, 0.12, 'triangle', 0.14, 540);
+      }
+    }
+
+    playPowerCut(isCut) {
+      this._playTone(isCut ? 320 : 240, 0.1, 'sine', 0.12, isCut ? 140 : 420);
+    }
+
     playBounce(intensity, pan) {
       const vol = 0.06 + Math.min(1, intensity || 0.5) * 0.18;
       this._playTone(150 + intensity * 75, 0.09, 'triangle', vol, 68, pan);
