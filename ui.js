@@ -208,6 +208,7 @@
         critCore: $('crit-core'),
         critPar: $('crit-par'),
         victoryTime: $('victory-time'),
+        victoryNewBest: $('victory-new-best'),
         victoryPar: $('victory-par'),
         victoryCore: $('victory-core'),
         victoryCampaignNote: $('victory-campaign-note'),
@@ -654,7 +655,11 @@
       const prevStars = this.save.stars[idStr] || 0;
       if (stars > prevStars) this.save.stars[idStr] = stars;
       const prevBest = this.save.bestTimes[idStr];
-      if (!prevBest || sim.time < prevBest) this.save.bestTimes[idStr] = sim.time;
+      const isNewBest = !prevBest || sim.time < prevBest;
+      if (isNewBest) this.save.bestTimes[idStr] = sim.time;
+      if (this.el.victoryNewBest) {
+        this.el.victoryNewBest.classList.toggle('hidden', !isNewBest);
+      }
       if (sim.levelId < totalLevels && this.save.unlockedLevel < sim.levelId + 1) {
         this.save.unlockedLevel = sim.levelId + 1;
       }

@@ -1165,6 +1165,16 @@ html, body {
 .vstat span { display: block; font-size: 10px; font-weight: 700; color: var(--text-dim); letter-spacing: 0.08em; }
 .vstat strong { font-size: 15px; color: var(--teal); }
 
+.new-best-badge {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffd66b;
+}
+
 .campaign-note {
   margin: 0 0 14px;
   padding: 9px 12px;
