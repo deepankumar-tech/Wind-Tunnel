@@ -929,6 +929,70 @@
   }
 
   /**
+   * Predicts an orb's short-term trajectory under the current fan & pressure forces.
+   * Returns an array of { x, y } points without mutating the live simulation.
+   */
+  function predictTrajectory(sim, steps, stepDt) {
+    const count = Math.max(4, Math.min(60, steps || 28));
+    const dt = stepDt || (FIXED_DT * 2);
+    const orb = sim.orbs.find((o) => !o.destroyed);
+    if (!orb) return [];
+
+    let x = orb.x;
+    let y = orb.y;
+    let vx = orb.vx;
+    let vy = orb.vy;
+    let t = sim.time;
+    const points = [];
+
+    for (let i = 0; i < count; i++) {
+      t += dt;
+      let fx = 0;
+      let fy = sim.gravity * orb.mass * orb.gravScale;
+
+      for (let fi = 0; fi < sim.fans.length; fi++) {
+        const res = sampleFanForce(sim, sim.fans[fi], x, y, t, true);
+        fx += res.fx;
+        fy += res.fy;
+      }
+
+      for (let zi = 0; zi < sim.zones.length; zi++) {
+        const z = sim.zones[zi];
+        if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) {
+          const zf = getZoneForce(z, t);
+          fx += zf.fx;
+          fy += zf.fy;
+        }
+      }
+
+      vx += (fx / orb.mass) * dt;
+      vy += (fy / orb.mass) * dt;
+      const dragFactor = Math.exp(-orb.airDrag * dt);
+      vx *= dragFactor;
+      vy *= dragFactor;
+
+      const spd = Math.hypot(vx, vy);
+      if (spd > MAX_SPEED) {
+        const s = MAX_SPEED / spd;
+        vx *= s;
+        vy *= s;
+      }
+
+      x += vx * dt;
+      y += vy * dt;
+
+      if (x - orb.r < WALL_T || x + orb.r > WORLD_W - WALL_T || y - orb.r < WALL_T || y + orb.r > WORLD_H - WALL_T) {
+        x = clamp(x, WALL_T + orb.r, WORLD_W - WALL_T - orb.r);
+        y = clamp(y, WALL_T + orb.r, WORLD_H - WALL_T - orb.r);
+        points.push({ x, y });
+        break;
+      }
+      points.push({ x, y });
+    }
+    return points;
+  }
+
+  /**
    * Computes star rating earned on level completion (1 to 3 stars).
    */
   function computeStars(sim) {
@@ -961,6 +1025,7 @@
     createSimulation,
     sampleFanForce,
     resolveOrbPair,
+    predictTrajectory,
     stepSimulation,
     computeStars,
   };
