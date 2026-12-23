@@ -702,6 +702,38 @@
       errors.push('Duplicate fan id in level ' + level.id);
     }
 
+    const W = (root.WindTunnel && root.WindTunnel.Physics) ? root.WindTunnel.Physics.WORLD_W : 1000;
+    const H = (root.WindTunnel && root.WindTunnel.Physics) ? root.WindTunnel.Physics.WORLD_H : 620;
+    const T = (root.WindTunnel && root.WindTunnel.Physics) ? root.WindTunnel.Physics.WALL_T : 36;
+
+    (level.orbs || []).forEach((o) => {
+      const r = o.r || 19;
+      if (o.x - r < T || o.x + r > W - T || o.y - r < T || o.y + r > H - T) {
+        errors.push('Orb ' + o.id + ' spawns out of chamber bounds in level ' + level.id);
+      }
+      (level.hazards || []).forEach((h) => {
+        if (o.x + r > h.x && o.x - r < h.x + h.w && o.y + r > h.y && o.y - r < h.y + h.h) {
+          errors.push('Orb ' + o.id + ' overlaps hazard at spawn in level ' + level.id);
+        }
+      });
+    });
+
+    (level.fans || []).forEach((f) => {
+      if (typeof f.power !== 'number' || f.power < 0 || f.power > 100) {
+        errors.push('Fan ' + f.id + ' power out of range [0..100] in level ' + level.id);
+      }
+      if (f.range !== undefined && f.range <= 0) {
+        errors.push('Fan ' + f.id + ' has non-positive range in level ' + level.id);
+      }
+    });
+
+    (level.targets || []).forEach((tgt) => {
+      const r = tgt.r || 42;
+      if (tgt.x - r < T - 10 || tgt.x + r > W - T + 10 || tgt.y - r < T - 10 || tgt.y + r > H - T + 10) {
+        errors.push('Target ' + tgt.id + ' is outside chamber bounds in level ' + level.id);
+      }
+    });
+
     return errors;
   }
 
