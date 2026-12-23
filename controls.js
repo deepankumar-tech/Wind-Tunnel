@@ -151,7 +151,19 @@
       const dx = pt.x - fan.x;
       const dy = pt.y - fan.y;
       if (Math.hypot(dx, dy) < 12) return;
-      const rawAngle = Math.atan2(dy, dx);
+      let rawAngle = Math.atan2(dy, dx);
+
+      // Gentle magnetic snap near horizontal/vertical cardinals unless Shift is held
+      if (!this.shiftHeld) {
+        const snapRad = (3 * Math.PI) / 180;
+        const cardinals = [0, Math.PI * 0.5, -Math.PI * 0.5, Math.PI, -Math.PI];
+        for (let i = 0; i < cardinals.length; i++) {
+          if (Math.abs(rawAngle - cardinals[i]) < snapRad) {
+            rawAngle = cardinals[i];
+            break;
+          }
+        }
+      }
       this.cb.setFanAngle(fan.id, rawAngle);
     }
 
