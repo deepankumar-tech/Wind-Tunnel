@@ -175,7 +175,25 @@
         return;
       }
 
-      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd', ' '].includes(key)) {
+      if (key === 'm' && this.cb.toggleFanMode) {
+        e.preventDefault();
+        this.cb.toggleFanMode();
+        return;
+      }
+
+      if ((key === ' ' || key === '0') && this.cb.cutFanPower) {
+        e.preventDefault();
+        if (!e.repeat) this.cb.cutFanPower();
+        return;
+      }
+
+      if (key === 't' && this.cb.toggleTrajectory) {
+        e.preventDefault();
+        if (!e.repeat) this.cb.toggleTrajectory();
+        return;
+      }
+
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(key)) {
         e.preventDefault();
         this.keys.add(key);
       }
