@@ -15,6 +15,31 @@
 
   const { WORLD_W, WORLD_H, WALL_T, FIXED_DT, clamp, getGateRect, getFanEffectivePower, getZoneForce } = Physics;
 
+  const PALETTE = {
+    exterior: '#040b15',
+    hull: '#0e1f36',
+    cyan: '#22e1ff',
+    teal: '#4fffe0',
+    blue: '#38bdf8',
+    emerald: '#22f09a',
+    amber: '#ffab2e',
+    danger: '#ff4d7e',
+    violet: '#a78bfa',
+    gold: '#ffd66b',
+  };
+
+  const RENDER_CONFIG = {
+    maxDpr: 2,
+    stagePad: 8,
+    shakeDecay: 32,
+    transitionDecay: 2.4,
+    particleBudget: {
+      low: 75,
+      medium: 135,
+      high: 210,
+    },
+  };
+
   class WindTunnelGame {
     constructor() {
       this.canvas = document.getElementById('game-canvas');
@@ -114,7 +139,7 @@
     applySettings(settings) {
       Audio.configure(settings);
       const density = settings.particles || 'medium';
-      this.maxWindParticles = density === 'high' ? 210 : density === 'low' ? 75 : 135;
+      this.maxWindParticles = RENDER_CONFIG.particleBudget[density] || RENDER_CONFIG.particleBudget.medium;
       while (this.windParticles.length > this.maxWindParticles) {
         this.windParticles.pop();
       }
@@ -124,14 +149,14 @@
       const rect = this.stage.getBoundingClientRect();
       const w = Math.max(200, Math.floor(rect.width));
       const h = Math.max(200, Math.floor(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, RENDER_CONFIG.maxDpr);
 
       this.canvas.width = Math.round(w * dpr);
       this.canvas.height = Math.round(h * dpr);
       this.canvas.style.width = w + 'px';
       this.canvas.style.height = h + 'px';
 
-      const pad = 8;
+      const pad = RENDER_CONFIG.stagePad;
       const scale = Math.min((w - pad * 2) / WORLD_W, (h - pad * 2) / WORLD_H);
       const offsetX = (w - WORLD_W * scale) * 0.5;
       const offsetY = (h - WORLD_H * scale) * 0.5;
@@ -279,8 +304,8 @@
       if (document.hidden) return;
 
       this.visualTime += dt;
-      if (this.transitionAlpha > 0) this.transitionAlpha = Math.max(0, this.transitionAlpha - dt * 2.4);
-      if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - dt * 32);
+      if (this.transitionAlpha > 0) this.transitionAlpha = Math.max(0, this.transitionAlpha - dt * RENDER_CONFIG.transitionDecay);
+      if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - dt * RENDER_CONFIG.shakeDecay);
 
       if (this.mode === 'menu') {
         this._updateMenuBackdrop(dt);
@@ -545,7 +570,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Deep lab exterior fill
-      ctx.fillStyle = '#040b15';
+      ctx.fillStyle = PALETTE.exterior;
       ctx.fillRect(0, 0, width, height);
 
       // Apply letterbox & micro screen-shake transform
@@ -1343,7 +1368,7 @@
       // Top, bottom, left, right reinforced aluminum lab hull walls
       const t = WALL_T;
       ctx.save();
-      ctx.fillStyle = '#0e1f36';
+      ctx.fillStyle = PALETTE.hull;
       ctx.fillRect(0, 0, WORLD_W, t);
       ctx.fillRect(0, WORLD_H - t, WORLD_W, t);
       ctx.fillRect(0, 0, t, WORLD_H);
