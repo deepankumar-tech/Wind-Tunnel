@@ -23,6 +23,7 @@
       gravity: 95,
       hasTutorial: true,
       accent: '#22e1ff',
+      sectorTag: 'TRAINING BAY',
       hint: 'Tap Fan 1, aim upward toward the glowing switch, raise power above 65%, then ease power slightly to settle into the Target.',
       orbs: [
         { id: 'probe', x: 205, y: 495, r: 19, mass: 1.0, gravScale: 0.9, airDrag: 0.92, bounce: 0.42 },
@@ -100,6 +101,7 @@
       parTime: 40,
       gravity: 110,
       accent: '#4fffe0',
+      sectorTag: 'CONVERGENCE LAB',
       hint: 'Both fans face each other! Angle Fan 1 and Fan 2 slightly upward and balance their power so the converging air cushion lifts the probe straight up.',
       orbs: [
         { id: 'probe', x: 320, y: 430, r: 19, mass: 1.0, gravScale: 0.92, airDrag: 0.95, bounce: 0.42 },
@@ -189,6 +191,7 @@
       parTime: 48,
       gravity: 112,
       accent: '#ffab2e',
+      sectorTag: 'AIRLOCK WING',
       hint: 'Fan 1 lifts the probe up to Switch A to retract Gate A. Then use Fan 2 and the right pressure lift to trigger Switch B and enter the Target.',
       orbs: [
         { id: 'probe', x: 205, y: 495, r: 19, mass: 1.0, gravScale: 0.92, airDrag: 0.92, bounce: 0.4 },
@@ -294,6 +297,7 @@
       parTime: 52,
       gravity: 115,
       accent: '#38bdf8',
+      sectorTag: 'SLALOM TUNNEL',
       hint: 'Counter the westward crosswind using Fan 1 and Fan 2 below, then ride the East Updraft shaft while Fan 3 trims you safely into the Target.',
       orbs: [
         { id: 'probe', x: 180, y: 495, r: 18, mass: 1.0, gravScale: 0.92, airDrag: 0.92, bounce: 0.4 },
@@ -414,6 +418,7 @@
       parTime: 55,
       gravity: 112,
       accent: '#a78bfa',
+      sectorTag: 'GUST CHAMBER',
       hint: 'Fan 2 pulses in intensity! Time your launch past the moving piston when the window opens and steer across the oscillating Turbulence Zone.',
       orbs: [
         { id: 'probe', x: 185, y: 315, r: 18, mass: 1.0, gravScale: 0.92, airDrag: 0.92, bounce: 0.42 },
@@ -531,6 +536,7 @@
       parTime: 68,
       gravity: 112,
       accent: '#ff4d7e',
+      sectorTag: 'REACTOR CORE',
       hint: 'Sweep clockwise around the Core: lift left to Switch A (unlocks Gate A), cross the top past Switch B (unlocks Gate B), then guide down from the right into The Wind Core!',
       orbs: [
         { id: 'probe', x: 148, y: 492, r: 18, mass: 1.0, gravScale: 0.92, airDrag: 0.92, bounce: 0.42 },
