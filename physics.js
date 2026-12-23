@@ -338,6 +338,8 @@
       failPoint: null,
       coresCollected: 0,
       totalCores: cores.length,
+      bounceCount: 0,
+      switchActivations: 0,
     };
   }
 
@@ -881,6 +883,9 @@
       }
 
       if (insideOrb) {
+        if (!tgt.activeOrbId) {
+          events.push({ type: 'targetEnter', id: tgt.id, orbId: insideOrb.id, x: tgt.x, y: tgt.y });
+        }
         const prevStep = Math.floor(tgt.holdProgress * 4);
         tgt.holdProgress = Math.min(1, tgt.holdProgress + dt / tgt.holdRequired);
         tgt.activeOrbId = insideOrb.id;
@@ -892,6 +897,9 @@
           insideOrb.captured = true;
         }
       } else {
+        if (tgt.activeOrbId) {
+          events.push({ type: 'targetExit', id: tgt.id, x: tgt.x, y: tgt.y });
+        }
         tgt.holdProgress = Math.max(0, tgt.holdProgress - dt * 1.15);
         tgt.activeOrbId = null;
       }
@@ -904,6 +912,11 @@
     if (allCaptured) {
       sim.status = 'victory';
       events.push({ type: 'victory', time: sim.time, cores: sim.coresCollected, totalCores: sim.totalCores });
+    }
+
+    for (let i = 0; i < events.length; i++) {
+      if (events[i].type === 'bounce') sim.bounceCount += 1;
+      else if (events[i].type === 'switch') sim.switchActivations += 1;
     }
 
     return events;
