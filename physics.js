@@ -247,6 +247,7 @@
       r: s.r || DEFAULTS.SWITCH_RADIUS,
       type: s.type || 'latch',
       active: false,
+      holdGrace: 0,
       pulse: 0,
       label: s.label || s.id,
       links: (s.links || []).slice(),
@@ -631,11 +632,12 @@
       m.vy = (m.y - prevY) / dt;
     }
 
-    // 3. Reset hold-type switches before checking orb contacts
+    // 3. Decrement hold-type switch grace timer before checking orb contacts
     for (let i = 0; i < sim.switches.length; i++) {
       const sw = sim.switches[i];
       if (sw.type === 'hold') {
-        sw.active = false;
+        sw.holdGrace = Math.max(0, (sw.holdGrace || 0) - dt);
+        sw.active = sw.holdGrace > 0;
       }
       sw.pulse += dt * 3.5;
     }
@@ -804,9 +806,11 @@
         if (dist <= sw.r + orb.r * 0.78) {
           if (!sw.active) {
             sw.active = true;
+            if (sw.type === 'hold') sw.holdGrace = 0.25;
             events.push({ type: 'switch', id: sw.id, x: sw.x, y: sw.y, label: sw.label });
           } else if (sw.type === 'hold') {
             sw.active = true;
+            sw.holdGrace = 0.25;
           }
         }
       }
@@ -865,6 +869,8 @@
       }
       if (!wasOpen && g.isOpen) {
         events.push({ type: 'gateOpen', id: g.id, x: g.x + g.w * 0.5, y: g.y + g.h * 0.5 });
+      } else if (wasOpen && !g.isOpen) {
+        events.push({ type: 'gateClose', id: g.id, x: g.x + g.w * 0.5, y: g.y + g.h * 0.5 });
       }
     }
 
