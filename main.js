@@ -758,10 +758,11 @@
         if (eff <= 0.01) continue;
 
         const isSelected = !isMenuBg && f.id === this.selectedFanId;
+        const isSuction = f.mode === 'suction';
         const farX = f.range;
         const w0 = f.halfWidth * 0.78;
         const w1 = f.halfWidth + farX * Math.tan(f.halfSpread);
-        const rgb = f.pulseAmp > 0 ? '167, 139, 250' : isSelected ? '34, 225, 255' : '56, 189, 248';
+        const rgb = isSuction ? '192, 132, 252' : f.pulseAmp > 0 ? '167, 139, 250' : isSelected ? '34, 225, 255' : '56, 189, 248';
 
         ctx.save();
         ctx.translate(f.x, f.y);
@@ -803,7 +804,9 @@
         ctx.lineCap = 'round';
         const lanes = [-0.55, 0, 0.55];
         lanes.forEach((lane, idx) => {
-          const offset = ((this.visualTime * ribbonSpeed + idx * 95) % (farX * 0.72));
+          const span = farX * 0.72;
+          const rawOffset = (this.visualTime * ribbonSpeed + idx * 95) % span;
+          const offset = isSuction ? (span - rawOffset) : rawOffset;
           const len = 34 + eff * 38;
           const x0 = f.r + offset;
           const x1 = x0 + len;
