@@ -95,6 +95,8 @@
         onNudgeSelectedFanPower: (delta) => {
           if (this.selectedFanId) this.nudgeFanPower(this.selectedFanId, delta);
         },
+        onToggleSelectedFanMode: () => this.toggleSelectedFanMode(),
+        onCutSelectedFanPower: () => this.cutSelectedFanPower(),
         onSettingsChanged: (settings) => this.applySettings(settings),
         onLayoutChange: () => this.resizeCanvas(),
       });
@@ -289,6 +291,27 @@
       const fan = this.sim.fans.find((f) => f.id === id);
       if (!fan || !fan.adjustable) return;
       this.setFanPower(id, fan.power + delta);
+    }
+
+    toggleSelectedFanMode() {
+      if (!this.sim) return;
+      const fan = this.getSelectedFan();
+      if (!fan || !fan.allowModeToggle) return;
+      fan.mode = fan.mode === 'suction' ? 'blower' : 'suction';
+      this.ui.showToast(fan.label + ': ' + (fan.mode === 'suction' ? 'PULL MODE' : 'BLOW MODE'));
+      this.ui.syncFanControls(this.sim, fan);
+    }
+
+    cutSelectedFanPower() {
+      if (!this.sim) return;
+      const fan = this.getSelectedFan();
+      if (!fan || !fan.adjustable) return;
+      if (fan.power > 0) {
+        fan._lastPower = fan.power;
+        this.setFanPower(fan.id, 0);
+      } else {
+        this.setFanPower(fan.id, fan._lastPower || 50);
+      }
     }
 
     /* ------------------------------------------------------------------

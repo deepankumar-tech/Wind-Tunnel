@@ -329,6 +329,37 @@ html, body {
   animation: pulseDot 1.2s ease-in-out infinite;
 }
 
+.btn-mini {
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(14, 34, 58, 0.8);
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+.btn-mini:hover {
+  border-color: var(--cyan);
+  background: rgba(20, 52, 88, 0.95);
+}
+.btn-mini:active { transform: scale(0.94); }
+.btn-mini.mode-suction {
+  color: #c4b5fd;
+  border-color: rgba(167, 139, 250, 0.6);
+  background: rgba(76, 29, 149, 0.35);
+}
+.btn-mini.cut-active {
+  color: var(--amber);
+  border-color: rgba(255, 171, 46, 0.55);
+}
+
 @keyframes pulseDot {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.4); opacity: 0.55; }

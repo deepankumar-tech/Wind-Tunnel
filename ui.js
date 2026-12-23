@@ -163,6 +163,8 @@
         powerDec: $('btn-power-dec'),
         powerInc: $('btn-power-inc'),
         pulseTag: $('ctrl-pulse-tag'),
+        btnFanMode: $('btn-fan-mode'),
+        btnFanCut: $('btn-fan-cut'),
 
         tutorialBanner: $('tutorial-banner'),
         tutorialBadge: $('tutorial-step-badge'),
@@ -305,6 +307,13 @@
       this._bindRepeatButton(this.el.angleInc, () => this.handlers.onNudgeSelectedFanAngle(5));
       this._bindRepeatButton(this.el.powerDec, () => this.handlers.onNudgeSelectedFanPower(-6));
       this._bindRepeatButton(this.el.powerInc, () => this.handlers.onNudgeSelectedFanPower(6));
+
+      click('btn-fan-mode', () => {
+        if (this.handlers.onToggleSelectedFanMode) this.handlers.onToggleSelectedFanMode();
+      });
+      click('btn-fan-cut', () => {
+        if (this.handlers.onCutSelectedFanPower) this.handlers.onCutSelectedFanPower();
+      });
 
       // Settings Inputs
       this.el.settingMute.addEventListener('change', () => {
@@ -539,6 +548,16 @@
       this.el.powerBarFill.style.width = pwr + '%';
 
       this.el.pulseTag.classList.toggle('hidden', !(selectedFan.pulseAmp > 0));
+
+      if (this.el.btnFanMode) {
+        this.el.btnFanMode.classList.toggle('hidden', !selectedFan.allowModeToggle);
+        const isSuction = selectedFan.mode === 'suction';
+        this.el.btnFanMode.textContent = isSuction ? 'PULL' : 'BLOW';
+        this.el.btnFanMode.classList.toggle('mode-suction', isSuction);
+      }
+      if (this.el.btnFanCut) {
+        this.el.btnFanCut.classList.toggle('cut-active', pwr === 0);
+      }
     }
 
     updateHUDTelemetry(sim) {
