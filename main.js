@@ -64,6 +64,7 @@
       this.visualTime = 0;
       this.screenShake = 0;
       this.transitionAlpha = 0;
+      this.showTrajectory = false;
 
       // Pooled particle arrays for mobile performance
       this.windParticles = [];
@@ -116,8 +117,12 @@
         selectFanByIndex: (idx) => this.selectFanByIndex(idx),
         cycleFan: (dir) => this.cycleFan(dir),
         setFanAngle: (id, rad) => this.setFanAngle(id, rad),
+        resetFanAngle: (id) => this.resetFanAngle(id),
         nudgeFanAngle: (id, rad) => this.nudgeFanAngle(id, rad),
         nudgeFanPower: (id, delta) => this.nudgeFanPower(id, delta),
+        toggleFanMode: () => this.toggleSelectedFanMode(),
+        cutFanPower: () => this.cutSelectedFanPower(),
+        toggleTrajectory: () => this.toggleTrajectoryPreview(),
         restartLevel: () => this.restartLevel(),
         togglePause: () => this.togglePause(),
       });
@@ -277,6 +282,14 @@
       this.setFanAngle(id, fan.targetAngle + deltaRad);
     }
 
+    resetFanAngle(id) {
+      if (!this.sim) return;
+      const fan = this.sim.fans.find((f) => f.id === id);
+      if (!fan || !fan.rotatable || typeof fan.initialAngleDeg !== 'number') return;
+      this.setFanAngle(id, Physics.degToRad(fan.initialAngleDeg));
+      this.ui.showToast(fan.label + ' Angle Reset');
+    }
+
     setFanPower(id, pwr) {
       if (!this.sim) return;
       const fan = this.sim.fans.find((f) => f.id === id);
@@ -300,6 +313,11 @@
       fan.mode = fan.mode === 'suction' ? 'blower' : 'suction';
       this.ui.showToast(fan.label + ': ' + (fan.mode === 'suction' ? 'PULL MODE' : 'BLOW MODE'));
       this.ui.syncFanControls(this.sim, fan);
+    }
+
+    toggleTrajectoryPreview() {
+      this.showTrajectory = !this.showTrajectory;
+      this.ui.showToast(this.showTrajectory ? 'Trajectory Guide ON' : 'Trajectory Guide OFF');
     }
 
     cutSelectedFanPower() {

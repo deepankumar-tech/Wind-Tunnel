@@ -180,6 +180,7 @@
       r: f.r || DEFAULTS.FAN_RADIUS,
       angle: degToRad(f.angleDeg),
       targetAngle: degToRad(f.angleDeg),
+      initialAngleDeg: f.angleDeg,
       minDeg: typeof f.minDeg === 'number' ? f.minDeg : undefined,
       maxDeg: typeof f.maxDeg === 'number' ? f.maxDeg : undefined,
       power: f.power,

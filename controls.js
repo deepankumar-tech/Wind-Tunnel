@@ -15,6 +15,8 @@
       this.dragMode = null; // 'aim' | 'none'
       this.keys = new Set();
       this.shiftHeld = false;
+      this._lastTapFanId = null;
+      this._lastTapTime = 0;
 
       this._onPointerDown = this.handlePointerDown.bind(this);
       this._onPointerMove = this.handlePointerMove.bind(this);
@@ -91,6 +93,15 @@
       }
 
       if (closestFan) {
+        const now = performance.now();
+        if (this._lastTapFanId === closestFan.id && (now - this._lastTapTime) < 320 && this.cb.resetFanAngle) {
+          this.cb.resetFanAngle(closestFan.id);
+          this._lastTapFanId = null;
+          this._lastTapTime = 0;
+          return;
+        }
+        this._lastTapFanId = closestFan.id;
+        this._lastTapTime = now;
         this.cb.selectFan(closestFan.id, true);
         if (closestFan.rotatable) {
           this.activePointerId = e.pointerId;
