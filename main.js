@@ -576,6 +576,7 @@
     }
 
     spawnSparks(x, y, color, count, speed) {
+      if (this.fxParticles.length > 180) return;
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = speed * (0.4 + Math.random() * 0.7);
@@ -592,8 +593,10 @@
     }
 
     spawnBurst(x, y, color, count, speed) {
-      for (let i = 0; i < count; i++) {
-        const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+      const allowed = Math.max(0, 220 - this.fxParticles.length);
+      const total = Math.min(count, allowed);
+      for (let i = 0; i < total; i++) {
+        const a = (i / Math.max(1, total)) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
         const s = speed * (0.45 + Math.random() * 0.75);
         this.fxParticles.push({
           x, y,
@@ -613,12 +616,19 @@
     }
 
     updateFxParticles(dt) {
-      for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+      let swLen = this.shockwaves.length;
+      for (let i = swLen - 1; i >= 0; i--) {
         const s = this.shockwaves[i];
         s.life += dt;
-        if (s.life >= s.maxLife) this.shockwaves.splice(i, 1);
+        if (s.life >= s.maxLife) {
+          this.shockwaves[i] = this.shockwaves[swLen - 1];
+          swLen -= 1;
+        }
       }
-      for (let i = this.fxParticles.length - 1; i >= 0; i--) {
+      this.shockwaves.length = swLen;
+
+      let fxLen = this.fxParticles.length;
+      for (let i = fxLen - 1; i >= 0; i--) {
         const p = this.fxParticles[i];
         p.life += dt;
         p.x += p.vx * dt;
@@ -626,9 +636,11 @@
         p.vx *= 0.94;
         p.vy *= 0.94;
         if (p.life >= p.maxLife) {
-          this.fxParticles.splice(i, 1);
+          this.fxParticles[i] = this.fxParticles[fxLen - 1];
+          fxLen -= 1;
         }
       }
+      this.fxParticles.length = fxLen;
     }
 
     /* ------------------------------------------------------------------
