@@ -539,7 +539,7 @@
       gravity: 112,
       accent: '#ff4d7e',
       sectorTag: 'REACTOR CORE',
-      hint: 'Sweep clockwise around the Core: lift left to Switch A (unlocks Gate A), cross the top past Switch B (unlocks Gate B), then guide down from the right into The Wind Core!',
+      hint: 'Sweep clockwise around the Core: lift left to Switch A (unlocks Gate A), cross the top past Switch B (unlocks Gate B), then guide down from the right into The Wind Core! Core Trim (F3) also supports BLOW/PULL mode.',
       orbs: [
         { id: 'probe', x: 148, y: 492, r: 18, mass: 1.0, gravScale: 0.92, airDrag: 0.92, bounce: 0.42 },
       ],
@@ -598,6 +598,7 @@
           halfWidth: 64,
           spreadDeg: 15,
           mode: 'blower',
+          allowModeToggle: true,
           rotatable: true,
           adjustable: true,
         },
