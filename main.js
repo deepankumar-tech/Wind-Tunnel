@@ -99,6 +99,7 @@
         },
         onToggleSelectedFanMode: () => this.toggleSelectedFanMode(),
         onCutSelectedFanPower: () => this.cutSelectedFanPower(),
+        onToggleTrajectory: () => this.toggleTrajectoryPreview(),
         onSettingsChanged: (settings) => this.applySettings(settings),
         onLayoutChange: () => this.resizeCanvas(),
       });
@@ -319,6 +320,7 @@
 
     toggleTrajectoryPreview() {
       this.showTrajectory = !this.showTrajectory;
+      this.ui.setTrajectoryActive(this.showTrajectory);
       this.ui.showToast(this.showTrajectory ? 'Trajectory Guide ON' : 'Trajectory Guide OFF');
     }
 

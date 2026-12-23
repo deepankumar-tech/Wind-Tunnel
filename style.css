@@ -242,6 +242,13 @@ html, body {
   transform: scale(0.93);
 }
 
+.icon-btn.active {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: rgba(34, 225, 255, 0.16);
+  box-shadow: 0 0 12px rgba(79, 255, 224, 0.25);
+}
+
 .icon-btn.subtle {
   width: 36px;
   height: 36px;

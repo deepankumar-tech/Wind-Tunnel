@@ -151,6 +151,7 @@
         hudSwitches: $('hud-switches'),
         iconSoundOn: $('icon-sound-on'),
         iconSoundOff: $('icon-sound-off'),
+        btnTrajectory: $('btn-hud-trajectory'),
 
         fanSelector: $('fan-selector'),
         angleVal: $('ctrl-angle-val'),
@@ -254,6 +255,9 @@
 
       // HUD Buttons
       click('btn-hud-menu', () => this.handlers.onReturnToMenu());
+      click('btn-hud-trajectory', () => {
+        if (this.handlers.onToggleTrajectory) this.handlers.onToggleTrajectory();
+      });
       click('btn-hud-hint', () => this.toggleHint());
       click('btn-close-hint', () => this.el.hintPopover.classList.add('hidden'));
       click('btn-hud-sound', () => {
@@ -604,6 +608,12 @@
       if (!this.tutorialActive) return null;
       const step = TUTORIAL_STEPS[this.tutorialStepIdx];
       return step ? step.id : null;
+    }
+
+    setTrajectoryActive(active) {
+      if (!this.el.btnTrajectory) return;
+      this.el.btnTrajectory.classList.toggle('active', Boolean(active));
+      this.el.btnTrajectory.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
 
     toggleHint() {
