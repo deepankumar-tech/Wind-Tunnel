@@ -545,6 +545,53 @@
   }
 
   /**
+   * Resolves elastic collision between two floating orbs.
+   */
+  function resolveOrbPair(a, b, events) {
+    if (a.destroyed || b.destroyed) return false;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const minDist = a.r + b.r;
+    const distSq = dx * dx + dy * dy;
+    if (distSq >= minDist * minDist || distSq < 1e-6) return false;
+
+    const dist = Math.sqrt(distSq);
+    const nx = dx / dist;
+    const ny = dy / dist;
+    const overlap = minDist - dist;
+    const totalMass = a.mass + b.mass;
+    const ratioA = b.mass / totalMass;
+    const ratioB = a.mass / totalMass;
+
+    a.x -= nx * overlap * ratioA;
+    a.y -= ny * overlap * ratioA;
+    b.x += nx * overlap * ratioB;
+    b.y += ny * overlap * ratioB;
+
+    const rvx = b.vx - a.vx;
+    const rvy = b.vy - a.vy;
+    const vn = rvx * nx + rvy * ny;
+    if (vn < 0) {
+      const restitution = Math.min(a.bounce, b.bounce);
+      const j = (-(1 + restitution) * vn) / (1 / a.mass + 1 / b.mass);
+      a.vx -= (j / a.mass) * nx;
+      a.vy -= (j / a.mass) * ny;
+      b.vx += (j / b.mass) * nx;
+      b.vy += (j / b.mass) * ny;
+      if (Math.abs(vn) > 65 && events) {
+        events.push({
+          type: 'bounce',
+          x: a.x + nx * a.r,
+          y: a.y + ny * a.r,
+          intensity: clamp(Math.abs(vn) / 300, 0.2, 0.9),
+          surface: 'orb',
+        });
+      }
+    }
+    return true;
+  }
+
+  /**
    * Advance the simulation by one fixed step `dt` (typically 1/60s).
    * Returns an array of gameplay events for audio and particle feedback.
    */
@@ -789,6 +836,15 @@
       }
     }
 
+    // 4b. Orb-to-orb elastic collisions for multi-probe chambers
+    if (sim.orbs.length > 1) {
+      for (let i = 0; i < sim.orbs.length; i++) {
+        for (let j = i + 1; j < sim.orbs.length; j++) {
+          resolveOrbPair(sim.orbs[i], sim.orbs[j], events);
+        }
+      }
+    }
+
     // 5. Update gates from linked switches
     for (let gi = 0; gi < sim.gates.length; gi++) {
       const g = sim.gates[gi];
@@ -885,6 +941,7 @@
     getZoneForce,
     createSimulation,
     sampleFanForce,
+    resolveOrbPair,
     stepSimulation,
     computeStars,
   };
