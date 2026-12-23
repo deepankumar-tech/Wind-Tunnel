@@ -1481,6 +1481,28 @@
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
       ctx.lineWidth = 2;
       ctx.strokeRect(1, 1, WORLD_W - 2, WORLD_H - 2);
+
+      // Subtle inner edge vignette for atmospheric lab depth
+      const vig = ctx.createRadialGradient(WORLD_W * 0.5, WORLD_H * 0.5, WORLD_H * 0.36, WORLD_W * 0.5, WORLD_H * 0.5, WORLD_W * 0.62);
+      vig.addColorStop(0, 'rgba(2, 8, 18, 0)');
+      vig.addColorStop(1, 'rgba(2, 8, 18, 0.32)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(t, t, WORLD_W - t * 2, WORLD_H - t * 2);
+
+      // Corner containment LED indicators
+      const ledOn = 0.6 + 0.4 * Math.sin(this.visualTime * 3);
+      const ledColor = this.mode === 'failed'
+        ? 'rgba(255, 77, 126, ' + ledOn.toFixed(2) + ')'
+        : this.mode === 'victory'
+          ? 'rgba(34, 240, 154, ' + ledOn.toFixed(2) + ')'
+          : 'rgba(34, 225, 255, ' + ledOn.toFixed(2) + ')';
+      const corners = [[18, 18], [WORLD_W - 18, 18], [18, WORLD_H - 18], [WORLD_W - 18, WORLD_H - 18]];
+      ctx.fillStyle = ledColor;
+      for (let i = 0; i < corners.length; i++) {
+        ctx.beginPath();
+        ctx.arc(corners[i][0], corners[i][1], 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
   }
