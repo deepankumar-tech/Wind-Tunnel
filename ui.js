@@ -193,6 +193,8 @@
         menuStars: $('menu-stars-count'),
         btnPlayLabel: $('btn-play-label'),
         levelsGrid: $('levels-grid'),
+        levelsProgressFill: $('levels-progress-fill'),
+        levelsProgressText: $('levels-progress-text'),
 
         settingMute: $('setting-mute'),
         settingMusic: $('setting-music'),
@@ -451,6 +453,18 @@
       const levels = root.WindTunnel.Levels.LEVELS;
       this.el.levelsGrid.innerHTML = '';
 
+      let totalStars = 0;
+      const maxStars = levels.length * 3;
+      levels.forEach((lvl) => {
+        totalStars += this.save.stars[String(lvl.id)] || 0;
+      });
+      if (this.el.levelsProgressFill) {
+        this.el.levelsProgressFill.style.width = Math.round((totalStars / Math.max(1, maxStars)) * 100) + '%';
+      }
+      if (this.el.levelsProgressText) {
+        this.el.levelsProgressText.textContent = totalStars + ' / ' + maxStars + ' ★ COLLECTED';
+      }
+
       levels.forEach((lvl) => {
         const unlocked = lvl.id <= this.save.unlockedLevel;
         const stars = this.save.stars[String(lvl.id)] || 0;
@@ -458,7 +472,7 @@
 
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'level-card';
+        card.className = 'level-card' + (stars === 3 ? ' mastered' : '');
         card.disabled = !unlocked;
 
         const starsHtml = [1, 2, 3]
