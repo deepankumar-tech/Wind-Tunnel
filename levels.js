@@ -664,6 +664,53 @@
     },
   ];
 
+  /**
+   * Validates structural integrity of a level definition object.
+   * Returns an array of error strings (empty array means valid).
+   * @param {Object} level
+   * @returns {string[]}
+   */
+  function validateLevel(level) {
+    const errors = [];
+    if (!level || typeof level !== 'object') return ['Level definition must be an object'];
+    if (typeof level.id !== 'number') errors.push('Missing numeric level id');
+    if (!level.name || typeof level.name !== 'string') errors.push('Missing level name');
+    if (!Array.isArray(level.orbs) || level.orbs.length === 0) errors.push('Level ' + level.id + ' needs at least one orb');
+    if (!Array.isArray(level.fans) || level.fans.length === 0) errors.push('Level ' + level.id + ' needs at least one fan');
+    if (!Array.isArray(level.targets) || level.targets.length === 0) errors.push('Level ' + level.id + ' needs at least one target');
+
+    const switchIds = new Set((level.switches || []).map((s) => s.id));
+    (level.gates || []).forEach((g) => {
+      (g.switchIds || []).forEach((sid) => {
+        if (!switchIds.has(sid)) {
+          errors.push('Gate ' + g.id + ' references missing switch ' + sid);
+        }
+      });
+    });
+
+    const fanIds = new Set((level.fans || []).map((f) => f.id));
+    if (fanIds.size !== (level.fans || []).length) {
+      errors.push('Duplicate fan id in level ' + level.id);
+    }
+
+    return errors;
+  }
+
+  /**
+   * Validates all configured laboratory levels.
+   * @returns {{ valid: boolean, errors: string[] }}
+   */
+  function validateAll() {
+    const errors = [];
+    const ids = new Set();
+    LEVELS.forEach((lvl) => {
+      if (ids.has(lvl.id)) errors.push('Duplicate level id ' + lvl.id);
+      ids.add(lvl.id);
+      validateLevel(lvl).forEach((e) => errors.push(e));
+    });
+    return { valid: errors.length === 0, errors };
+  }
+
   const LevelsAPI = {
     LEVELS,
     getLevel(id) {
@@ -672,6 +719,8 @@
     getCount() {
       return LEVELS.length;
     },
+    validateLevel,
+    validateAll,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
