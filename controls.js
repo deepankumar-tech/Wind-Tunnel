@@ -14,6 +14,7 @@
       this.draggingFanId = null;
       this.dragMode = null; // 'aim' | 'none'
       this.keys = new Set();
+      this.shiftHeld = false;
 
       this._onPointerDown = this.handlePointerDown.bind(this);
       this._onPointerMove = this.handlePointerMove.bind(this);
@@ -145,6 +146,11 @@
       this.cb.onUserGesture();
       const key = e.key.toLowerCase();
 
+      if (key === 'shift') {
+        this.shiftHeld = true;
+        return;
+      }
+
       if (key === 'r') {
         if (this.cb.isPlayingOrPaused()) {
           e.preventDefault();
@@ -200,19 +206,23 @@
     }
 
     handleKeyUp(e) {
-      this.keys.delete(e.key.toLowerCase());
+      const key = e.key.toLowerCase();
+      if (key === 'shift') this.shiftHeld = false;
+      this.keys.delete(key);
     }
 
     /**
      * Applies smooth held-key adjustments each animation frame.
+     * Hold Shift for fine precision trimming.
      */
     updateKeyboard(dt) {
       if (!this.cb.isPlaying() || this.keys.size === 0) return;
       const fan = this.cb.getSelectedFan();
       if (!fan) return;
 
-      const rotSpeed = 1.65; // rad/s
-      const pwrSpeed = 68; // %/s
+      const precision = this.shiftHeld ? 0.35 : 1.0;
+      const rotSpeed = 1.65 * precision; // rad/s
+      const pwrSpeed = 68 * precision; // %/s
 
       if (fan.rotatable) {
         if (this.keys.has('arrowleft') || this.keys.has('a')) {
