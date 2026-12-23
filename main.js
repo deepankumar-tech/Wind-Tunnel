@@ -71,6 +71,8 @@
       this.fxParticles = [];
       this.shockwaves = [];
       this.maxWindParticles = 140;
+      this._bgCache = null;
+      this._bgCacheLevelId = null;
 
       // Initialize UI
       this.ui = new UIManager({
@@ -681,41 +683,54 @@
       ctx.restore();
     }
 
-    _drawChamberBackground(ctx, sim) {
-      const grad = ctx.createRadialGradient(WORLD_W * 0.5, WORLD_H * 0.42, 60, WORLD_W * 0.5, WORLD_H * 0.5, WORLD_W * 0.68);
+    _ensureBgCache(levelId) {
+      if (this._bgCache && this._bgCacheLevelId === levelId) return this._bgCache;
+      const off = document.createElement('canvas');
+      off.width = WORLD_W;
+      off.height = WORLD_H;
+      const octx = off.getContext('2d');
+
+      const grad = octx.createRadialGradient(WORLD_W * 0.5, WORLD_H * 0.42, 60, WORLD_W * 0.5, WORLD_H * 0.5, WORLD_W * 0.68);
       grad.addColorStop(0, '#0f2744');
       grad.addColorStop(0.55, '#09192e');
       grad.addColorStop(1, '#05101e');
-      ctx.fillStyle = grad;
-      ctx.fillRect(WALL_T, WALL_T, WORLD_W - WALL_T * 2, WORLD_H - WALL_T * 2);
+      octx.fillStyle = grad;
+      octx.fillRect(WALL_T, WALL_T, WORLD_W - WALL_T * 2, WORLD_H - WALL_T * 2);
 
       // Subtle aerodynamic blueprint grid
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
+      octx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
+      octx.lineWidth = 1;
+      octx.beginPath();
       for (let x = WALL_T + 44; x < WORLD_W - WALL_T; x += 48) {
-        ctx.moveTo(x, WALL_T);
-        ctx.lineTo(x, WORLD_H - WALL_T);
+        octx.moveTo(x, WALL_T);
+        octx.lineTo(x, WORLD_H - WALL_T);
       }
       for (let y = WALL_T + 44; y < WORLD_H - WALL_T; y += 48) {
-        ctx.moveTo(WALL_T, y);
-        ctx.lineTo(WORLD_W - WALL_T, y);
+        octx.moveTo(WALL_T, y);
+        octx.lineTo(WORLD_W - WALL_T, y);
       }
-      ctx.stroke();
+      octx.stroke();
 
       // Observation glass panel seam accent
-      ctx.strokeStyle = 'rgba(79, 255, 224, 0.05)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(WALL_T + 14, WALL_T + 14, WORLD_W - WALL_T * 2 - 28, WORLD_H - WALL_T * 2 - 28);
+      octx.strokeStyle = 'rgba(79, 255, 224, 0.05)';
+      octx.lineWidth = 2;
+      octx.strokeRect(WALL_T + 14, WALL_T + 14, WORLD_W - WALL_T * 2 - 28, WORLD_H - WALL_T * 2 - 28);
 
       // Subtle watermark sector code
-      ctx.save();
-      ctx.font = '800 54px "JetBrains Mono", Consolas, monospace';
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.038)';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('SECTOR 0' + (sim.levelId || 1), WORLD_W * 0.5, WORLD_H * 0.52);
-      ctx.restore();
+      octx.font = '800 54px "JetBrains Mono", Consolas, monospace';
+      octx.fillStyle = 'rgba(56, 189, 248, 0.038)';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText('SECTOR 0' + (levelId || 1), WORLD_W * 0.5, WORLD_H * 0.52);
+
+      this._bgCache = off;
+      this._bgCacheLevelId = levelId;
+      return off;
+    }
+
+    _drawChamberBackground(ctx, sim) {
+      const cache = this._ensureBgCache(sim.levelId || 1);
+      ctx.drawImage(cache, WALL_T, WALL_T, WORLD_W - WALL_T * 2, WORLD_H - WALL_T * 2, WALL_T, WALL_T, WORLD_W - WALL_T * 2, WORLD_H - WALL_T * 2);
     }
 
     _drawPressureZones(ctx, sim) {
