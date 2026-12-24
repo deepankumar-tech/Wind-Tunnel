@@ -65,6 +65,7 @@
       this.screenShake = 0;
       this.transitionAlpha = 0;
       this.showTrajectory = true;
+      this.attemptsLeft = 3;
 
       // Pooled particle arrays for mobile performance
       this.windParticles = [];
@@ -102,6 +103,10 @@
         onToggleSelectedFanMode: () => this.toggleSelectedFanMode(),
         onCutSelectedFanPower: () => this.cutSelectedFanPower(),
         onToggleTrajectory: () => this.toggleTrajectoryPreview(),
+        onAutoAim: () => this.autoAimSelectedFan(),
+        onAutoPower: () => this.autoPowerSelectedFan(),
+        onOneClickShoot: () => this.oneClickShoot(),
+        onToggleAutoPlay: () => this.toggleAutoPlay(),
         onSettingsChanged: (settings) => this.applySettings(settings),
         onLayoutChange: () => this.resizeCanvas(),
       });
@@ -202,8 +207,15 @@
 
     startLevel(levelId, forceTutorial) {
       const levelDef = Levels.getLevel(levelId);
+      const isNewLevel = levelDef.id !== this.currentLevelId;
       this.currentLevelId = levelDef.id;
+      if (isNewLevel || this.attemptsLeft <= 0) {
+        this.attemptsLeft = 3;
+      }
       this.sim = Physics.createSimulation(levelDef);
+      if (this.ui.save.settings.difficulty === 'easy') {
+        this.sim.gravity *= 0.78;
+      }
       this.selectedFanId = this.sim.fans.length > 0 ? this.sim.fans[0].id : null;
       this.mode = 'playing';
       this.accumulator = 0;
@@ -216,7 +228,7 @@
       this.ui.setTrajectoryActive(this.showTrajectory);
       this.ui.setupLevelHUD(levelDef, this.sim, forceTutorial);
       this.ui.syncFanControls(this.sim, this.getSelectedFan());
-      this.ui.updateHUDTelemetry(this.sim);
+      this.ui.updateHUDTelemetry(this.sim, this.attemptsLeft);
       this.resizeCanvas();
     }
 
@@ -330,6 +342,80 @@
       this.ui.showToast(this.showTrajectory ? 'Trajectory Guide ON' : 'Trajectory Guide OFF');
     }
 
+    _getNextObjectivePoint() {
+      if (!this.sim) return null;
+      const openSwitch = this.sim.switches.find((s) => !s.active);
+      if (openSwitch) return openSwitch;
+      return this.sim.targets[0] || null;
+    }
+
+    autoAimSelectedFan() {
+      if (!this.sim) return;
+      const fan = this.getSelectedFan();
+      const obj = this._getNextObjectivePoint();
+      if (!fan || !obj || !fan.rotatable) return;
+      const angle = Math.atan2(obj.y - fan.y, obj.x - fan.x);
+      this.setFanAngle(fan.id, angle);
+      this.ui.showToast('Auto Aimed ' + fan.label);
+    }
+
+    autoPowerSelectedFan() {
+      if (!this.sim) return;
+      const fan = this.getSelectedFan();
+      const obj = this._getNextObjectivePoint();
+      if (!fan || !obj || !fan.adjustable) return;
+      const dist = Math.hypot(obj.x - fan.x, obj.y - fan.y);
+      const ideal = clamp(Math.round(42 + (dist / 900) * 46), 42, 90);
+      this.setFanPower(fan.id, ideal);
+      this.ui.showToast('Auto Power: ' + ideal + '%');
+    }
+
+    oneClickShoot() {
+      if (!this.sim) return;
+      this.autoAimSelectedFan();
+      this.autoPowerSelectedFan();
+      this.ui.showToast('Launched!');
+    }
+
+    toggleAutoPlay() {
+      const cur = this.ui.save.settings.difficulty;
+      const next = cur === 'auto' ? 'easy' : 'auto';
+      this.ui.save.settings.difficulty = next;
+      this.ui.applySettingsToUI();
+      this.ui.showToast(next === 'auto' ? 'AUTO PLAY ON' : 'AUTO PLAY OFF');
+    }
+
+    _stepAutoPlay() {
+      if (!this.sim || this.ui.save.settings.difficulty !== 'auto') return;
+      const orb = this.sim.orbs.find((o) => !o.destroyed);
+      const obj = this._getNextObjectivePoint();
+      if (!orb || !obj || this.sim.fans.length === 0) return;
+
+      // Pick the closest fan to the orb
+      let bestFan = this.sim.fans[0];
+      let bestDist = Infinity;
+      for (let i = 0; i < this.sim.fans.length; i++) {
+        const f = this.sim.fans[i];
+        const d = Math.hypot(orb.x - f.x, orb.y - f.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestFan = f;
+        }
+      }
+      if (this.selectedFanId !== bestFan.id) {
+        this.selectFan(bestFan.id, false);
+      }
+      if (bestFan.rotatable) {
+        const targetAng = Math.atan2(obj.y - bestFan.y, obj.x - bestFan.x);
+        bestFan.targetAngle = Physics.clampFanAngle(targetAng, bestFan);
+      }
+      if (bestFan.adjustable) {
+        const distToObj = Math.hypot(obj.x - orb.x, obj.y - orb.y);
+        bestFan.power = distToObj < 75 ? 28 : 74;
+      }
+      this.ui.syncFanControls(this.sim, bestFan);
+    }
+
     cutSelectedFanPower() {
       if (!this.sim) return;
       const fan = this.getSelectedFan();
@@ -368,6 +454,7 @@
 
       if (this.mode === 'playing' && this.sim) {
         this.input.updateKeyboard(dt);
+        this._stepAutoPlay();
         this.accumulator += dt;
 
         let safety = 0;
@@ -390,7 +477,7 @@
 
         this.updateWindParticles(this.sim, dt);
         this.updateFxParticles(dt);
-        this.ui.updateHUDTelemetry(this.sim);
+        this.ui.updateHUDTelemetry(this.sim, this.attemptsLeft);
       } else if (this.sim) {
         // Softly animate FX & wind particles behind Pause / Victory / Fail modals
         if (this.mode !== 'paused') {
@@ -447,6 +534,8 @@
           Audio.updateWind(0, false);
           this.screenShake = 12;
           this.spawnBurst(ev.x, ev.y, '#ff4d7e', 34, 310);
+          this.attemptsLeft = Math.max(0, this.attemptsLeft - 1);
+          this.ui.updateHUDTelemetry(this.sim, this.attemptsLeft);
           this.mode = 'failed';
           this.ui.showFailure(this.sim.failReason);
         } else if (ev.type === 'victory') {

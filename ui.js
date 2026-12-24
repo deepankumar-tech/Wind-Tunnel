@@ -14,6 +14,7 @@
   const DEFAULT_SAVE = {
     version: SAVE_VERSION,
     unlockedLevel: 1,
+    totalScore: 0,
     stars: {},      // { "1": 3, "2": 2, ... }
     bestTimes: {},  // { "1": 18.4, ... }
     tutorialCompleted: false,
@@ -22,6 +23,7 @@
       musicVolume: 0.45,
       sfxVolume: 0.78,
       particles: 'medium',
+      difficulty: 'easy',
     },
   };
 
@@ -46,6 +48,7 @@
     return {
       version: SAVE_VERSION,
       unlockedLevel: Math.max(1, Math.min(maxLevels, Math.floor(Number(parsed.unlockedLevel) || 1))),
+      totalScore: Math.max(0, Math.floor(Number(parsed.totalScore) || 0)),
       stars: parsed.stars && typeof parsed.stars === 'object' && !Array.isArray(parsed.stars) ? parsed.stars : {},
       bestTimes: parsed.bestTimes && typeof parsed.bestTimes === 'object' && !Array.isArray(parsed.bestTimes) ? parsed.bestTimes : {},
       tutorialCompleted: Boolean(parsed.tutorialCompleted),
@@ -54,6 +57,7 @@
         musicVolume: typeof rawSettings.musicVolume === 'number' ? rawSettings.musicVolume : DEFAULT_SAVE.settings.musicVolume,
         sfxVolume: typeof rawSettings.sfxVolume === 'number' ? rawSettings.sfxVolume : DEFAULT_SAVE.settings.sfxVolume,
         particles,
+        difficulty: ['easy', 'normal', 'auto'].includes(rawSettings.difficulty) ? rawSettings.difficulty : 'easy',
       },
     };
   }
@@ -145,6 +149,8 @@
         hudLevelName: $('hud-level-name'),
         hudObjective: $('hud-objective'),
         hudTimer: $('hud-timer'),
+        hudScore: $('hud-score'),
+        hudAttempts: $('hud-attempts'),
         hudPar: $('hud-par'),
         hudCores: $('hud-cores'),
         hudSwitchStat: $('hud-switch-stat'),
@@ -166,6 +172,10 @@
         pulseTag: $('ctrl-pulse-tag'),
         btnFanMode: $('btn-fan-mode'),
         btnFanCut: $('btn-fan-cut'),
+        btnAutoAim: $('btn-auto-aim'),
+        btnAutoPower: $('btn-auto-power'),
+        btnOneShoot: $('btn-one-shoot'),
+        btnAutoPlay: $('btn-auto-play'),
 
         tutorialBanner: $('tutorial-banner'),
         tutorialBadge: $('tutorial-step-badge'),
@@ -324,6 +334,29 @@
       click('btn-fan-cut', () => {
         if (this.handlers.onCutSelectedFanPower) this.handlers.onCutSelectedFanPower();
       });
+      click('btn-auto-aim', () => {
+        if (this.handlers.onAutoAim) this.handlers.onAutoAim();
+      });
+      click('btn-auto-power', () => {
+        if (this.handlers.onAutoPower) this.handlers.onAutoPower();
+      });
+      click('btn-one-shoot', () => {
+        if (this.handlers.onOneClickShoot) this.handlers.onOneClickShoot();
+      });
+      click('btn-auto-play', () => {
+        if (this.handlers.onToggleAutoPlay) this.handlers.onToggleAutoPlay();
+      });
+
+      document.querySelectorAll('.diff-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          this.handlers.onClickSound();
+          const diff = pill.dataset.diff || 'easy';
+          this.save.settings.difficulty = diff;
+          persistSave(this.save);
+          this.applySettingsToUI();
+          this.handlers.onSettingsChanged(this.save.settings);
+        });
+      });
 
       // Settings Inputs
       this.el.settingMute.addEventListener('change', () => {
@@ -433,6 +466,14 @@
 
       this.el.iconSoundOn.classList.toggle('hidden', Boolean(s.muted));
       this.el.iconSoundOff.classList.toggle('hidden', !s.muted);
+
+      const diff = s.difficulty || 'easy';
+      document.querySelectorAll('.diff-pill').forEach((pill) => {
+        pill.classList.toggle('active', pill.dataset.diff === diff);
+      });
+      if (this.el.btnAutoPlay) {
+        this.el.btnAutoPlay.classList.toggle('auto-active', diff === 'auto');
+      }
     }
 
     updateMenuSummary() {
@@ -596,8 +637,12 @@
       }
     }
 
-    updateHUDTelemetry(sim) {
+    updateHUDTelemetry(sim, attemptsLeft) {
       this.el.hudTimer.textContent = sim.time.toFixed(1) + 's';
+      if (this.el.hudScore) this.el.hudScore.textContent = String(this.save.totalScore || 0);
+      if (this.el.hudAttempts && typeof attemptsLeft === 'number') {
+        this.el.hudAttempts.textContent = String(Math.max(0, attemptsLeft));
+      }
       this.el.hudCores.textContent = '◆ ' + sim.coresCollected + '/' + sim.totalCores;
       if (sim.switches.length > 0) {
         const activeCount = sim.switches.filter((s) => s.active).length;
@@ -680,6 +725,7 @@
       if (sim.levelId === 1) {
         this.save.tutorialCompleted = true;
       }
+      this.save.totalScore = (this.save.totalScore || 0) + stars * 100 + (sim.coresCollected || 0) * 50;
       persistSave(this.save);
 
       this.tutorialActive = false;
