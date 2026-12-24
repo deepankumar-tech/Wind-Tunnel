@@ -19,8 +19,8 @@
       subtitle: 'Airflow Basics & Training Gate',
       objective: 'Activate the gate switch & guide the Aero-Sphere into the Target.',
       difficulty: 'Easy',
-      parTime: 30,
-      gravity: 95,
+      parTime: 40,
+      gravity: 78,
       hasTutorial: true,
       accent: '#22e1ff',
       sectorTag: 'TRAINING BAY',
@@ -81,7 +81,7 @@
         { id: 'C1', x: 580, y: 315, r: 16 },
       ],
       targets: [
-        { id: 'T1', x: 830, y: 260, r: 48, holdRequired: 0.65, label: 'TARGET' },
+        { id: 'T1', x: 830, y: 260, r: 56, holdRequired: 0.45, label: 'TARGET' },
       ],
     },
 
@@ -98,8 +98,8 @@
       subtitle: 'Opposing Streams & Vector Balance',
       objective: 'Balance both opposing fans to lift the probe into the upper Target.',
       difficulty: 'Easy+',
-      parTime: 26,
-      gravity: 110,
+      parTime: 36,
+      gravity: 88,
       accent: '#4fffe0',
       sectorTag: 'CONVERGENCE LAB',
       hint: 'Both fans face each other! Angle Fan 1 and Fan 2 slightly upward and balance their power so the converging air cushion lifts the probe straight up.',
@@ -172,7 +172,7 @@
         { id: 'C1', x: 500, y: 270, r: 16 },
       ],
       targets: [
-        { id: 'T1', x: 500, y: 120, r: 48, holdRequired: 0.65, label: 'TARGET' },
+        { id: 'T1', x: 500, y: 120, r: 56, holdRequired: 0.45, label: 'TARGET' },
       ],
     },
 
@@ -188,8 +188,8 @@
       subtitle: 'Airflow Locks & Switch Sequencing',
       objective: 'Trigger both switches to open the locked airflow gates.',
       difficulty: 'Medium',
-      parTime: 38,
-      gravity: 112,
+      parTime: 46,
+      gravity: 90,
       accent: '#ffab2e',
       sectorTag: 'AIRLOCK WING',
       hint: 'Fan 1 lifts the probe up to Switch A to retract Gate A. Then use Fan 2 and the right pressure lift to trigger Switch B and enter the Target.',
@@ -278,7 +278,7 @@
         { id: 'C1', x: 660, y: 150, r: 16 },
       ],
       targets: [
-        { id: 'T1', x: 882, y: 170, r: 46, holdRequired: 0.65, label: 'TARGET' },
+        { id: 'T1', x: 882, y: 170, r: 54, holdRequired: 0.48, label: 'TARGET' },
       ],
     },
 
@@ -294,8 +294,8 @@
       subtitle: 'Precision Horizontal & Vertical Airflow',
       objective: 'Thread the crosswind slalom and reach the upper receiver.',
       difficulty: 'Medium+',
-      parTime: 42,
-      gravity: 115,
+      parTime: 50,
+      gravity: 92,
       accent: '#38bdf8',
       sectorTag: 'SLALOM TUNNEL',
       hint: 'Counter the westward crosswind using Fan 1 and Fan 2 below, then ride the East Updraft shaft. Fan 3 can toggle BLOW/PULL mode to guide you smoothly into the Target.',
@@ -400,7 +400,7 @@
         { id: 'C1', x: 475, y: 112, r: 16 },
       ],
       targets: [
-        { id: 'T1', x: 790, y: 120, r: 44, holdRequired: 0.7, label: 'TARGET' },
+        { id: 'T1', x: 790, y: 120, r: 52, holdRequired: 0.5, label: 'TARGET' },
       ],
     },
 
@@ -416,8 +416,8 @@
       subtitle: 'Moving Pistons & Variable Gusts',
       objective: 'Time your airflow past the pistons and pulsing turbulence.',
       difficulty: 'Hard',
-      parTime: 44,
-      gravity: 112,
+      parTime: 52,
+      gravity: 90,
       accent: '#a78bfa',
       sectorTag: 'GUST CHAMBER',
       hint: 'Fan 2 pulses in intensity! Time your launch past the moving piston when the window opens and steer across the oscillating Turbulence Zone.',
@@ -517,7 +517,7 @@
         { id: 'C1', x: 500, y: 270, r: 16 },
       ],
       targets: [
-        { id: 'T1', x: 842, y: 330, r: 46, holdRequired: 0.72, label: 'TARGET' },
+        { id: 'T1', x: 842, y: 330, r: 54, holdRequired: 0.5, label: 'TARGET' },
       ],
     },
 
@@ -535,8 +535,8 @@
       subtitle: 'Final Laboratory Containment Trial',
       objective: 'Unlock both Core switches and stabilize the probe inside The Wind Core.',
       difficulty: 'Master',
-      parTime: 54,
-      gravity: 112,
+      parTime: 62,
+      gravity: 92,
       accent: '#ff4d7e',
       sectorTag: 'REACTOR CORE',
       hint: 'Sweep clockwise around the Core: lift left to Switch A (unlocks Gate A), cross the top past Switch B (unlocks Gate B), then guide down from the right into The Wind Core! Core Trim (F3) also supports BLOW/PULL mode.',
@@ -668,7 +668,7 @@
         { id: 'C1', x: 560, y: 128, r: 16 },
       ],
       targets: [
-        { id: 'T1', x: 500, y: 356, r: 54, holdRequired: 0.72, label: 'WIND CORE' },
+        { id: 'T1', x: 500, y: 356, r: 58, holdRequired: 0.52, label: 'WIND CORE' },
       ],
     },
   ];

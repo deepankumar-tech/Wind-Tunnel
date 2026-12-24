@@ -64,7 +64,7 @@
       this.visualTime = 0;
       this.screenShake = 0;
       this.transitionAlpha = 0;
-      this.showTrajectory = false;
+      this.showTrajectory = true;
 
       // Pooled particle arrays for mobile performance
       this.windParticles = [];
@@ -213,6 +213,7 @@
       this.seedWindParticles(this.sim);
 
       this.ui.showScreen('none');
+      this.ui.setTrajectoryActive(this.showTrajectory);
       this.ui.setupLevelHUD(levelDef, this.sim, forceTutorial);
       this.ui.syncFanControls(this.sim, this.getSelectedFan());
       this.ui.updateHUDTelemetry(this.sim);
