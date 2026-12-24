@@ -62,9 +62,9 @@
           <span class="stat-label">SCORE</span>
           <span id="hud-score" class="stat-value mono accent-text">0</span>
         </div>
-        <div class="hud-stat" title="Remaining Attempts">
+        <div class="hud-stat" title="Unlimited Attempts">
           <span class="stat-label">TRIES</span>
-          <span id="hud-attempts" class="stat-value mono">3</span>
+          <span id="hud-attempts" class="stat-value mono accent-text">∞</span>
         </div>
         <div class="hud-stat" title="Level Timer">
           <span class="stat-label">TIME</span>
@@ -110,6 +110,7 @@
         <button id="btn-auto-power" class="btn-mini assist-btn" type="button" title="Auto Power">AUTO PWR</button>
         <button id="btn-one-shoot" class="btn-mini shoot-btn" type="button" title="One-Click Shoot">SHOOT</button>
         <button id="btn-auto-play" class="btn-mini" type="button" title="Auto Play Mode">AUTO</button>
+        <button id="btn-auto-complete" class="btn-mini shoot-btn" type="button" title="Auto Complete Level">AUTO COMPLETE</button>
       </div>
 
       <button id="btn-fan-mode" class="btn-mini hidden" type="button" title="Toggle Blow / Pull (M)" aria-label="Toggle Fan Mode">BLOW</button>
@@ -161,12 +162,12 @@
         </div>
 
         <div class="menu-progress-strip" id="menu-progress-strip">
-          <span>PROGRESS <strong id="menu-cleared-count">0 / 6</strong></span>
+          <span>PROGRESS <strong id="menu-cleared-count">0 / 6 (0%)</strong></span>
           <span>STARS <strong id="menu-stars-count">★ 0 / 18</strong></span>
         </div>
 
         <div class="difficulty-picker" role="group" aria-label="Assistance Difficulty">
-          <button type="button" class="diff-pill active" data-diff="easy">EASY</button>
+          <button type="button" class="diff-pill active" data-diff="easy">ULTRA EASY</button>
           <button type="button" class="diff-pill" data-diff="normal">NORMAL</button>
           <button type="button" class="diff-pill" data-diff="auto">AUTO</button>
         </div>

@@ -676,18 +676,19 @@
         }
       }
 
-      // Subtle magnetic capture assist inside target zone
+      // Magnetic capture assist inside & near target zone
       for (let ti = 0; ti < sim.targets.length; ti++) {
         const tgt = sim.targets[ti];
         const dx = tgt.x - orb.x;
         const dy = tgt.y - orb.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < tgt.r * 1.45) {
-          const pullT = 1 - dist / (tgt.r * 1.45);
-          fx += dx * 6.8 * pullT * orb.mass;
-          fy += dy * 6.8 * pullT * orb.mass;
+        const attractR = tgt.r * 2.1;
+        if (dist < attractR) {
+          const pullT = 1 - dist / attractR;
+          fx += dx * 9.2 * pullT * orb.mass;
+          fy += dy * 9.2 * pullT * orb.mass;
           // Damping inside target ring makes capture crisp and gratifying
-          const damp = 1 - clamp(pullT * 3.8 * dt, 0, 0.14);
+          const damp = 1 - clamp(pullT * 4.4 * dt, 0, 0.16);
           orb.vx *= damp;
           orb.vy *= damp;
         }

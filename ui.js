@@ -346,6 +346,9 @@
       click('btn-auto-play', () => {
         if (this.handlers.onToggleAutoPlay) this.handlers.onToggleAutoPlay();
       });
+      click('btn-auto-complete', () => {
+        if (this.handlers.onAutoComplete) this.handlers.onAutoComplete();
+      });
 
       document.querySelectorAll('.diff-pill').forEach((pill) => {
         pill.addEventListener('click', () => {
@@ -485,7 +488,8 @@
         if (st > 0) cleared += 1;
         totalStars += st;
       });
-      this.el.menuCleared.textContent = cleared + ' / ' + levels.length;
+      const pct = Math.round((cleared / Math.max(1, levels.length)) * 100);
+      this.el.menuCleared.textContent = cleared + ' / ' + levels.length + ' (' + pct + '%)';
       this.el.menuStars.textContent = '★ ' + totalStars + ' / ' + (levels.length * 3);
       this.el.btnPlayLabel.textContent = cleared === 0 ? 'PLAY' : cleared >= levels.length ? 'REPLAY' : 'CONTINUE';
     }
@@ -637,11 +641,11 @@
       }
     }
 
-    updateHUDTelemetry(sim, attemptsLeft) {
+    updateHUDTelemetry(sim) {
       this.el.hudTimer.textContent = sim.time.toFixed(1) + 's';
       if (this.el.hudScore) this.el.hudScore.textContent = String(this.save.totalScore || 0);
-      if (this.el.hudAttempts && typeof attemptsLeft === 'number') {
-        this.el.hudAttempts.textContent = String(Math.max(0, attemptsLeft));
+      if (this.el.hudAttempts) {
+        this.el.hudAttempts.textContent = '∞';
       }
       this.el.hudCores.textContent = '◆ ' + sim.coresCollected + '/' + sim.totalCores;
       if (sim.switches.length > 0) {

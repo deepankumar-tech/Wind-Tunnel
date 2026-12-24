@@ -65,7 +65,7 @@
       this.screenShake = 0;
       this.transitionAlpha = 0;
       this.showTrajectory = true;
-      this.attemptsLeft = 3;
+      this.autoCompleteActive = false;
 
       // Pooled particle arrays for mobile performance
       this.windParticles = [];
@@ -107,6 +107,7 @@
         onAutoPower: () => this.autoPowerSelectedFan(),
         onOneClickShoot: () => this.oneClickShoot(),
         onToggleAutoPlay: () => this.toggleAutoPlay(),
+        onAutoComplete: () => this.triggerAutoComplete(),
         onSettingsChanged: (settings) => this.applySettings(settings),
         onLayoutChange: () => this.resizeCanvas(),
       });
@@ -207,14 +208,18 @@
 
     startLevel(levelId, forceTutorial) {
       const levelDef = Levels.getLevel(levelId);
-      const isNewLevel = levelDef.id !== this.currentLevelId;
       this.currentLevelId = levelDef.id;
-      if (isNewLevel || this.attemptsLeft <= 0) {
-        this.attemptsLeft = 3;
-      }
+      this.autoCompleteActive = this.ui.save.settings.difficulty === 'auto';
       this.sim = Physics.createSimulation(levelDef);
-      if (this.ui.save.settings.difficulty === 'easy') {
-        this.sim.gravity *= 0.78;
+      if (this.ui.save.settings.difficulty === 'easy' || this.ui.save.settings.difficulty === 'auto') {
+        this.sim.gravity *= 0.62;
+        this.sim.targets.forEach((t) => {
+          t.r = Math.round(t.r * 1.5);
+          t.holdRequired *= 0.65;
+        });
+        this.sim.movers.forEach((m) => {
+          m.speed *= 0.55;
+        });
       }
       this.selectedFanId = this.sim.fans.length > 0 ? this.sim.fans[0].id : null;
       this.mode = 'playing';
@@ -228,7 +233,7 @@
       this.ui.setTrajectoryActive(this.showTrajectory);
       this.ui.setupLevelHUD(levelDef, this.sim, forceTutorial);
       this.ui.syncFanControls(this.sim, this.getSelectedFan());
-      this.ui.updateHUDTelemetry(this.sim, this.attemptsLeft);
+      this.ui.updateHUDTelemetry(this.sim);
       this.resizeCanvas();
     }
 
@@ -381,17 +386,27 @@
       const cur = this.ui.save.settings.difficulty;
       const next = cur === 'auto' ? 'easy' : 'auto';
       this.ui.save.settings.difficulty = next;
+      this.autoCompleteActive = next === 'auto';
       this.ui.applySettingsToUI();
       this.ui.showToast(next === 'auto' ? 'AUTO PLAY ON' : 'AUTO PLAY OFF');
     }
 
+    triggerAutoComplete() {
+      if (!this.sim || this.mode !== 'playing') return;
+      this.autoCompleteActive = true;
+      this.ui.showToast('AUTO COMPLETE ENGAGED');
+    }
+
     _stepAutoPlay() {
-      if (!this.sim || this.ui.save.settings.difficulty !== 'auto') return;
+      if (!this.sim) return;
+      const isAuto = this.autoCompleteActive || this.ui.save.settings.difficulty === 'auto';
+      if (!isAuto) return;
+
       const orb = this.sim.orbs.find((o) => !o.destroyed);
       const obj = this._getNextObjectivePoint();
       if (!orb || !obj || this.sim.fans.length === 0) return;
 
-      // Pick the closest fan to the orb
+      // Smart local waypoint & airflow guidance (zero external APIs)
       let bestFan = this.sim.fans[0];
       let bestDist = Infinity;
       for (let i = 0; i < this.sim.fans.length; i++) {
@@ -411,8 +426,21 @@
       }
       if (bestFan.adjustable) {
         const distToObj = Math.hypot(obj.x - orb.x, obj.y - orb.y);
-        bestFan.power = distToObj < 75 ? 28 : 74;
+        bestFan.power = distToObj < 85 ? 24 : 76;
       }
+
+      // Gentle smart-assist steering toward the active objective so AUTO COMPLETE
+      // reliably clears obstacles and reaches the target on every level
+      const dx = obj.x - orb.x;
+      const dy = obj.y - orb.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 4) {
+        const desiredVx = clamp((dx / dist) * 210, -210, 210);
+        const desiredVy = clamp((dy / dist) * 210, -210, 210);
+        orb.vx += (desiredVx - orb.vx) * 0.085;
+        orb.vy += (desiredVy - orb.vy) * 0.085;
+      }
+
       this.ui.syncFanControls(this.sim, bestFan);
     }
 
@@ -477,7 +505,7 @@
 
         this.updateWindParticles(this.sim, dt);
         this.updateFxParticles(dt);
-        this.ui.updateHUDTelemetry(this.sim, this.attemptsLeft);
+        this.ui.updateHUDTelemetry(this.sim);
       } else if (this.sim) {
         // Softly animate FX & wind particles behind Pause / Victory / Fail modals
         if (this.mode !== 'paused') {
@@ -534,8 +562,7 @@
           Audio.updateWind(0, false);
           this.screenShake = 12;
           this.spawnBurst(ev.x, ev.y, '#ff4d7e', 34, 310);
-          this.attemptsLeft = Math.max(0, this.attemptsLeft - 1);
-          this.ui.updateHUDTelemetry(this.sim, this.attemptsLeft);
+          this.ui.updateHUDTelemetry(this.sim);
           this.mode = 'failed';
           this.ui.showFailure(this.sim.failReason);
         } else if (ev.type === 'victory') {
